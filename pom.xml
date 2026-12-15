@@ -12,7 +12,7 @@
     <description>TIS 端到端测试工程：Java(Playwright) runner + Angular 报表前端 + cases/schema/results 产物</description>
 
     <modules>
-        <module>tis-e2e-test</module>
+        <module>tis-e2e-test-executor</module>
     </modules>
 
     <properties>

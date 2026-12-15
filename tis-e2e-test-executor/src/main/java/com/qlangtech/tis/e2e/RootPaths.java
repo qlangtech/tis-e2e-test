@@ -25,8 +25,8 @@ import java.nio.file.Paths;
 /**
  * 工程根目录定位：统一 matrix/ schema/ cases/ results/ 等相对路径的读写基准。
  *
- * <p>入口可能是工程根（README 的 java 命令）也可能是模块目录 tis-e2e-test/
- * （exec:java 的工作目录），用「含 pom.xml 且含 tis-e2e-test 子目录」识别工程根；
+ * <p>入口可能是工程根（README 的 java 命令）也可能是模块目录 tis-e2e-test-executor/
+ * （exec:java 的工作目录），用「含 pom.xml 且含 tis-e2e-test-executor 子目录」识别工程根；
  * 可用环境变量 {@code E2E_ROOT} 强制指定。
  */
 public class RootPaths {
@@ -60,6 +60,6 @@ public class RootPaths {
     private static boolean isProjectRoot(Path p) {
         return p != null
                 && Files.exists(p.resolve("pom.xml"))
-                && Files.isDirectory(p.resolve("tis-e2e-test"));
+                && Files.isDirectory(p.resolve("tis-e2e-test-executor"));
     }
 }

@@ -4,11 +4,49 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8900696e-4bf7-41ab-a001-7e531490ef47" name="Changes" comment="" />
+    <list default="true" id="8900696e-4bf7-41ab-a001-7e531490ef47" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/2026-11-16-e2e-test.md" beforeDir="false" afterPath="$PROJECT_DIR$/2026-11-16-e2e-test.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CLAUDE.md" beforeDir="false" afterPath="$PROJECT_DIR$/CLAUDE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/metrics.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/metrics.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/next-steps.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/next-steps.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/RootPaths.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/RootPaths.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/SmokeTestMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/SmokeTestMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/casegen/CaseGenMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/casegen/CaseGenMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/casegen/CaseTemplates.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/casegen/CaseTemplates.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/casegen/LlmFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/casegen/LlmFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/debug/BuildDebug.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/debug/BuildDebug.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/debug/TransferDebugMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/debug/TransferDebugMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/matrix/CoverageCheckMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/matrix/CoverageCheckMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/matrix/CoverageChecker.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/matrix/CoverageChecker.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/matrix/MatrixGenMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/matrix/MatrixGenMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/model/CaseFile.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/model/CaseFile.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/page/BuildHistoryPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/page/BuildHistoryPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/page/DataxAddPage.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/page/DataxAddPage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/page/FormFiller.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/page/FormFiller.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/page/PlaywrightManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/page/PlaywrightManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/runner/CaseRunner.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/runner/CaseRunner.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/runner/E2eRunnerMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/runner/E2eRunnerMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/runner/RunEventWriter.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/runner/RunEventWriter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/schema/SchemaCollectorMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/schema/SchemaCollectorMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/schema/TisRuntimeBootstrap.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/schema/TisRuntimeBootstrap.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/verify/JdbcComparator.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/verify/JdbcComparator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/java/com/qlangtech/tis/e2e/verify/RowNormalizer.java" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/java/com/qlangtech/tis/e2e/verify/RowNormalizer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/resources/preconditions/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/resources/preconditions/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/resources/preconditions/mysql/full_types_ddl.sql" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/resources/preconditions/mysql/full_types_ddl.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tis-e2e-test/src/main/resources/preconditions/mysql/full_types_insert.sql" beforeDir="false" afterPath="$PROJECT_DIR$/tis-e2e-test-executor/src/main/resources/preconditions/mysql/full_types_insert.sql" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
@@ -33,6 +71,7 @@
     "Application.e2eTest.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "master",
     "kotlin-language-version-configured": "true",
     "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.0",

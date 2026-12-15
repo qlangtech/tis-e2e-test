@@ -11,14 +11,14 @@
 ### 采集命令
 
 ```bash
-cd /opt/misc/tis-e2e-test
+cd /opt/misc/tis-e2e-test-executor
 CP=$(cat /tmp/e2e_cp.txt)
 java --add-opens java.base/java.lang=ALL-UNNAMED \
      --add-opens java.base/java.net=ALL-UNNAMED \
      --add-opens java.base/java.nio=ALL-UNNAMED \
      --add-opens java.base/sun.nio.ch=ALL-UNNAMED \
      -Ddata.dir=/opt/data/tis -Dplugin_dir_root=/opt/data/tis/libs/plugins \
-     -cp "tis-e2e-test/target/classes:$CP" \
+     -cp "tis-e2e-test-executor/target/classes:$CP" \
      com.qlangtech.tis.e2e.schema.SchemaCollectorMain
 ```
 
@@ -80,7 +80,7 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
 ### 生成命令
 
 ```bash
-java -cp "tis-e2e-test/target/classes:$CP" \
+java -cp "tis-e2e-test-executor/target/classes:$CP" \
   com.qlangtech.tis.e2e.casegen.CaseGenMain --all-enabled
 ```
 
@@ -133,7 +133,7 @@ time java --add-opens java.base/java.lang=ALL-UNNAMED \
      --add-opens java.base/java.net=ALL-UNNAMED \
      --add-opens java.base/java.nio=ALL-UNNAMED \
      --add-opens java.base/sun.nio.ch=ALL-UNNAMED \
-     -cp "tis-e2e-test/target/classes:$CP" \
+     -cp "tis-e2e-test-executor/target/classes:$CP" \
      com.qlangtech.tis.e2e.runner.E2eRunnerMain \
      --base-url=http://localhost:4200 \
      --pair=mysql2mysql \
@@ -184,7 +184,7 @@ find results/ -name 'events.jsonl' -exec cat {} \; | \
 ### 检查命令
 
 ```bash
-java -cp "tis-e2e-test/target/classes:$CP" \
+java -cp "tis-e2e-test-executor/target/classes:$CP" \
   com.qlangtech.tis.e2e.matrix.CoverageCheckMain
 ```
 

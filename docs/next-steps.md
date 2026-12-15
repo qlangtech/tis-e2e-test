@@ -149,7 +149,7 @@ time java -cp "..." com.qlangtech.tis.e2e.runner.E2eRunnerMain --pair=mysql2mysq
 
 ### 3.1 docker-compose 环境编排
 
-**新增文件**：`/opt/misc/tis-e2e-test/docker-compose.yml`
+**新增文件**：`/opt/misc/tis-e2e-test-executor/docker-compose.yml`
 
 **内容**（示例）：
 ```yaml
@@ -179,7 +179,7 @@ services:
 
 **启动**：
 ```bash
-cd /opt/misc/tis-e2e-test
+cd /opt/misc/tis-e2e-test-executor
 docker-compose up -d
 ```
 
@@ -209,8 +209,8 @@ docker-compose up -d
 ```
 
 **对应新增**：
-- `tis-e2e-test/src/main/resources/preconditions/postgres/basic_ddl.sql`
-- `tis-e2e-test/src/main/resources/preconditions/postgres/basic_inserts.sql`
+- `tis-e2e-test-executor/src/main/resources/preconditions/postgres/basic_ddl.sql`
+- `tis-e2e-test-executor/src/main/resources/preconditions/postgres/basic_inserts.sql`
 
 ### 3.3 验证流程
 

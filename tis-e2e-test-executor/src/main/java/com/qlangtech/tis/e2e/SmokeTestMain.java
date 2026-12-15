@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 /**
  * M1 冒烟入口：验证本地仓库中的 playwright 1.32.0 能驱动 Chromium 打开 TIS 前端。
  * <pre>
- * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test \
+ * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test-executor \
  *   exec:java -Dexec.mainClass=com.qlangtech.tis.e2e.SmokeTestMain \
  *   -Dexec.cleanupDaemonThreads=false \
  *   -Dexec.args="--base-url=http://localhost:4200"

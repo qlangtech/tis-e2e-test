@@ -10,7 +10,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>tis-e2e-test</artifactId>
+    <artifactId>tis-e2e-test-executor</artifactId>
     <packaging>jar</packaging>
     <description>TIS 端到端（Playwright）测试 runner：mysql5.7 to mysql5.7 全量同步</description>
 

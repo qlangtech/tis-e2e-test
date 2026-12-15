@@ -57,7 +57,7 @@ import java.util.TreeMap;
  * 覆盖缺口由 {@link CoverageCheckMain} 硬校验兜底。
  *
  * <pre>
- * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test \
+ * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test-executor \
  *   exec:java -Dexec.mainClass=com.qlangtech.tis.e2e.matrix.MatrixGenMain \
  *   -Dexec.cleanupDaemonThreads=false
  * </pre>

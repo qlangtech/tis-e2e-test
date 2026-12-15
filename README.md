@@ -34,13 +34,13 @@ AI 辅助边界：LLM（tis-plugin 的 `LLMProvider` 多态插件体系，走自
 ## 工程结构
 
 ```
-tis-e2e-test-parent（本目录 /opt/misc/tis-e2e-test）
-├── pom.xml                  # 父 pom（聚合 tis-e2e-test 模块）
+tis-e2e-test-parent（本目录 /opt/misc/tis-e2e-test-executor）
+├── pom.xml                  # 父 pom（聚合 tis-e2e-test-executor 模块）
 ├── matrix/                  # 矩阵 manifest（全链路的配置中心）
 │   ├── endpoints.json       # 端点注册表：endType → impl / availability / verify / fixture.baselines（基线 case 清单）
 │   ├── pairs.json           # 代表性组合：enabled / draftedBy(seed|llm|human) / rationale
 │   └── llm.json.example     # LLM 接入配置示例（复制为 llm.json 生效；缺失=降级模式）
-├── tis-e2e-test/            # Java 子工程：Playwright runner
+├── tis-e2e-test-executor/            # Java 子工程：Playwright runner
 │   ├── pom.xml
 │   ├── src/main/java/com/qlangtech/tis/e2e/
 │   │   ├── RootPaths                    # 工程根定位（cwd / 模块目录两种入口）
@@ -92,10 +92,10 @@ tis-e2e-test-parent（本目录 /opt/misc/tis-e2e-test）
 ## 构建
 
 ```bash
-cd /opt/misc/tis-e2e-test
+cd /opt/misc/tis-e2e-test-executor
 mvn compile -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository
 # 生成 classpath 缓存（首次）：
-mvn -pl tis-e2e-test dependency:build-classpath -Dmdep.outputFile=/tmp/e2e_cp.txt \
+mvn -pl tis-e2e-test-executor dependency:build-classpath -Dmdep.outputFile=/tmp/e2e_cp.txt \
     -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository
 ```
 
@@ -104,14 +104,14 @@ mvn -pl tis-e2e-test dependency:build-classpath -Dmdep.outputFile=/tmp/e2e_cp.tx
 ### 1. Schema 采集（发现式，全端类型）
 
 ```bash
-cd /opt/misc/tis-e2e-test
+cd /opt/misc/tis-e2e-test-executor
 CP=$(cat /tmp/e2e_cp.txt)
 java --add-opens java.base/java.lang=ALL-UNNAMED \
      --add-opens java.base/java.net=ALL-UNNAMED \
      --add-opens java.base/java.nio=ALL-UNNAMED \
      --add-opens java.base/sun.nio.ch=ALL-UNNAMED \
      -Ddata.dir=/opt/data/tis -Dplugin_dir_root=/opt/data/tis/libs/plugins \
-     -cp "tis-e2e-test/target/classes:$CP" \
+     -cp "tis-e2e-test-executor/target/classes:$CP" \
      com.qlangtech.tis.e2e.schema.SchemaCollectorMain
 # 输出 schema/all-endtypes/{readers,writers,dss,fss,commons}/ + _index.json + _bundle.json
 # 结尾汇总表含各 role collected/failed；失败 impl 逐条列出（不静默）
@@ -120,17 +120,17 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
 ### 2. 矩阵起草 + 覆盖校验
 
 ```bash
-java -cp "tis-e2e-test/target/classes:$CP" com.qlangtech.tis.e2e.matrix.MatrixGenMain
+java -cp "tis-e2e-test-executor/target/classes:$CP" com.qlangtech.tis.e2e.matrix.MatrixGenMain
 #  人工编辑 matrix/endpoints.json（availability=true + label/dsInstance/verify/fixture）
 #  与 matrix/pairs.json（审核后 enabled=true）
-java -cp "tis-e2e-test/target/classes:$CP" com.qlangtech.tis.e2e.matrix.CoverageCheckMain
+java -cp "tis-e2e-test-executor/target/classes:$CP" com.qlangtech.tis.e2e.matrix.CoverageCheckMain
 #  未覆盖端类型 exit 1；配 LLM 时 MatrixGenMain 额外产出 draftedBy=llm 的增选组合
 ```
 
 ### 3. Case 生成（LLM 主路径 / builtin 降级）
 
 ```bash
-java -cp "tis-e2e-test/target/classes:$CP" com.qlangtech.tis.e2e.casegen.CaseGenMain --all-enabled
+java -cp "tis-e2e-test-executor/target/classes:$CP" com.qlangtech.tis.e2e.casegen.CaseGenMain --all-enabled
 # 或单 pair：--pair=mysql2mysql
 # builtin 降级走 CaseTemplates 注册表：按 endpoints.json 的 caseTemplate 声明查表分发，
 # 基线 case 清单由源端 fixture.baselines 数据声明（表名/标题/fixture 路径，SQL 留在
@@ -145,7 +145,7 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
      --add-opens java.base/java.net=ALL-UNNAMED \
      --add-opens java.base/java.nio=ALL-UNNAMED \
      --add-opens java.base/sun.nio.ch=ALL-UNNAMED \
-     -cp "tis-e2e-test/target/classes:$CP" \
+     -cp "tis-e2e-test-executor/target/classes:$CP" \
      com.qlangtech.tis.e2e.runner.E2eRunnerMain \
      --base-url=http://localhost:4200 \
      --pair=mysql2mysql \
@@ -158,7 +158,7 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
 ### 5. 可视化
 
 ```bash
-cd /opt/misc/tis-e2e-test/tis-e2e-test-frontend
+cd /opt/misc/tis-e2e-test-executor/tis-e2e-test-frontend
 npm install                    # 首次
 node server/index.js           # 3100，tail ../results/ 的 events.jsonl
 npx ng serve --port 4300       # 报表 UI

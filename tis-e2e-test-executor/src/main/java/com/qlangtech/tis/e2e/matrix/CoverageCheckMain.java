@@ -32,7 +32,7 @@ import java.nio.file.Path;
  * 覆盖校验入口：全量集合覆盖报告，未覆盖时 exit 1（可直接当 CI 门禁）。
  *
  * <pre>
- * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test \
+ * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test-executor \
  *   exec:java -Dexec.mainClass=com.qlangtech.tis.e2e.matrix.CoverageCheckMain \
  *   -Dexec.cleanupDaemonThreads=false
  * </pre>

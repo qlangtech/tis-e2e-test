@@ -10,11 +10,11 @@ TIS 数据集成的端到端测试工程（独立工程，非 git 仓库）：Ja
 
 ```bash
 # 编译（必须指定本地仓库路径；首次依赖解析不要加 -o）
-cd /opt/misc/tis-e2e-test
+cd /opt/misc/tis-e2e-test-executor
 mvn compile -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository
 
 # 生成 classpath 缓存（首次 / 依赖变更后）
-mvn -pl tis-e2e-test dependency:build-classpath -Dmdep.outputFile=/tmp/e2e_cp.txt \
+mvn -pl tis-e2e-test-executor dependency:build-classpath -Dmdep.outputFile=/tmp/e2e_cp.txt \
     -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository
 ```
 
@@ -27,7 +27,7 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
      --add-opens java.base/java.nio=ALL-UNNAMED \
      --add-opens java.base/sun.nio.ch=ALL-UNNAMED \
      [-Ddata.dir=/opt/data/tis -Dplugin_dir_root=/opt/data/tis/libs/plugins] \
-     -cp "tis-e2e-test/target/classes:$CP" \
+     -cp "tis-e2e-test-executor/target/classes:$CP" \
      com.qlangtech.tis.e2e.<pkg>.<MainClass> [args]
 ```
 

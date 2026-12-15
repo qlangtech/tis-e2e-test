@@ -71,7 +71,7 @@ import java.util.Optional;
  * {@code _bundle.json}（全量合并）供 LLM prompt 归档。
  *
  * <pre>
- * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test \
+ * mvn -o -Dmaven.repo.local=$HOME/j2ee_solution/mvn_repository -pl tis-e2e-test-executor \
  *   exec:java -Dexec.mainClass=com.qlangtech.tis.e2e.schema.SchemaCollectorMain \
  *   -Dexec.cleanupDaemonThreads=false
  * # 等价 java 命令见 README「运行」节；输出落 schema/all-endtypes/

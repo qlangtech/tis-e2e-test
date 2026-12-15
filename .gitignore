@@ -37,7 +37,7 @@ build/
 ### Mac OS ###
 .DS_Store
 ### e2e 产物与前端 ###
-tis-e2e-test/target/
+tis-e2e-test-executor/target/
 tis-e2e-test-frontend/node_modules/
 tis-e2e-test-frontend/dist/
 tis-e2e-test-frontend/.angular/
