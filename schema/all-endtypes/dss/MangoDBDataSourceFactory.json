@@ -1,0 +1,77 @@
+{
+	"impl":"com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory",
+	"displayName":"MongoDB",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"password":{
+							"description":"MongoDB的密码。【选填】",
+							"type":"string"
+						},
+						"address":{
+							"default":"host:27017[;host:27017]",
+							"description":"MongoDB的数据地址信息，因为MonogDB可能是个集群，则ip端口信息需要以Json数组的形式给出,可填写多个每个address中间可用';'分隔【必填】\n `default`:\"host:27017[;host:27017]\"",
+							"type":"string"
+						},
+						"authMechanism":{
+							"default":"com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory.dftAuthMechanism()",
+							"description":"the authentication mechanism\n `default`:\"com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory.dftAuthMechanism()\"",
+							"type":"string"
+						},
+						"inspectRowCount":{
+							"default":500,
+							"description":"预先读取MongoDB中一定数量的记录，通过反射的方式分析出各字段类型，可以简化MongoDB Schema定义\n `default`:500",
+							"type":"integer"
+						},
+						"userSource":{
+							"default":"admin",
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"保存用户的库\n `default`:\"admin\"",
+							"type":"string"
+						},
+						"dbName":{
+							"pattern":"^\\D.{0,}",
+							"description":"MongoDB 数据库名称",
+							"type":"string"
+						},
+						"name":{
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"数据源实例名称，请起一个有意义且唯一的名称",
+							"type":"string"
+						},
+						"username":{
+							"description":"MongoDB的用户名。【选填】",
+							"type":"string"
+						}
+					},
+					"required":[
+						"address",
+						"authMechanism",
+						"inspectRowCount",
+						"userSource",
+						"dbName",
+						"name"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"MongoDB",
+		"strict":true
+	},
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.name` : 数据源实例名称，请起一个有意义且唯一的名称\n3. `vals.address` : \n   MongoDB的数据地址信息，因为MonogDB可能是个集群，则ip端口信息需要以Json数组的形式给出,可填写多个每个address中间可用';'分隔【必填】\n    `default`:\"host:27017[;host:27017]\"\n4. `vals.dbName` : MongoDB 数据库名称\n5. `vals.authMechanism` : \n   the authentication mechanism\n    `default`:\"com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory.dftAuthMechanism()\"\n6. `vals.username` : MongoDB的用户名。【选填】\n7. `vals.password` : MongoDB的密码。【选填】\n8. `vals.userSource` : \n   保存用户的库\n    `default`:\"admin\"\n9. `vals.inspectRowCount` : \n   预先读取MongoDB中一定数量的记录，通过反射的方式分析出各字段类型，可以简化MongoDB Schema定义\n    `default`:500"
+}

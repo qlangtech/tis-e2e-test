@@ -1,0 +1,92 @@
+{
+	"impl":"com.qlangtech.tis.plugin.ds.postgresql.PGDataSourceFactory",
+	"displayName":"PostgreSQL",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.ds.postgresql.PGDataSourceFactory",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"encode":{
+							"default":"utf8",
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"数据数据\n `default`:\"utf8\" 枚举说明：1.\"gbk\": GBK,2.\"utf8\": UTF-8",
+							"type":"string",
+							"enum":[
+								"gbk",
+								"utf8"
+							]
+						},
+						"password":{
+							"pattern":"^$|.*\\S.*",
+							"description":"",
+							"type":"string"
+						},
+						"port":{
+							"default":5432,
+							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
+							"description":"\n `default`:5432",
+							"type":"integer"
+						},
+						"dbName":{
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"数据库名,创建JDBC实例时用",
+							"type":"string"
+						},
+						"name":{
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"数据源实例名称，请起一个有意义且唯一的名称",
+							"type":"string"
+						},
+						"nodeDesc":{
+							"pattern":"[-A-Za-z0-9+&@#/%?=~_|!,.;]+[-A-Za-z0-9+&@#/%=~_|]",
+							"description":"服务器节点连接地址，可以为IP或者域名,例子:192.168.28.200",
+							"type":"string"
+						},
+						"extraParams":{
+							"description":"例子:a=123&b=456",
+							"type":"string"
+						},
+						"tabSchema":{
+							"default":"public",
+							"pattern":"(^_([a-zA-Z0-9]_?)*$)|(^[a-zA-Z0-9](_?[a-zA-Z0-9])*_?$)",
+							"description":"Specify the schema (or several schema separated by commas) to be set in the search-path. This schema will be used to resolve unqualified object names used in statements over this connection.\n `default`:\"public\"",
+							"type":"string"
+						},
+						"userName":{
+							"default":"root",
+							"pattern":"[A-Z\\da-z_\\-\\.\\$]+",
+							"description":"\n `default`:\"root\"",
+							"type":"string"
+						}
+					},
+					"required":[
+						"encode",
+						"password",
+						"port",
+						"dbName",
+						"name",
+						"nodeDesc",
+						"tabSchema",
+						"userName"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"PostgreSQL",
+		"strict":true
+	},
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.name` : 数据源实例名称，请起一个有意义且唯一的名称\n3. `vals.nodeDesc` : 服务器节点连接地址，可以为IP或者域名,例子:192.168.28.200\n4. `vals.port` : \n   \n    `default`:5432\n5. `vals.tabSchema` : \n   Specify the schema (or several schema separated by commas) to be set in the search-path. This schema will be used to resolve unqualified object names used in statements over this connection.\n    `default`:\"public\"\n6. `vals.dbName` : 数据库名,创建JDBC实例时用\n7. `vals.userName` : \n   \n    `default`:\"root\"\n8. `vals.password`\n9. `vals.encode` : \n   数据数据\n    `default`:\"utf8\"\n10. `vals.extraParams` : 例子:a=123&b=456"
+}

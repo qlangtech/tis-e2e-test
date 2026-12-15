@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.qlangtech.tis</groupId>
+        <artifactId>tis-e2e-test-parent</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>tis-e2e-test</artifactId>
+    <packaging>jar</packaging>
+    <description>TIS 端到端（Playwright）测试 runner：mysql5.7 to mysql5.7 全量同步</description>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <tis.version>5.1.0</tis.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>1.32.0</version>
+        </dependency>
+        <!-- TIS 内核抽象层（TIS.get / DescriptorsJSONForAIPrompt / JsonUtil / manage.common 等），
+             fastjson / commons-io / commons-lang3 等经其传递 -->
+        <dependency>
+            <groupId>com.qlangtech.tis</groupId>
+            <artifactId>tis-plugin</artifactId>
+            <version>${tis.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>5.1.49</version>
+        </dependency>
+    </dependencies>
+
+    <!--
+      运行 Main 类不要用 exec:java（JDK17 反射需要 add-opens 参数，exec:java 不继承 surefire 的 argLine），
+      统一走 README 里的 java -cp 方式：先 dependency:build-classpath 生成 classpath 缓存文件，
+      再 java 加 add-opens 参数并以 cp 指定 target/classes 与缓存文件内容来运行 MainClass。
+    -->
+</project>

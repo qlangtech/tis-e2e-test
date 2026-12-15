@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "id": "mysql2mysql-full-basic-01",
+    "title": "单表小字段全量同步基线",
+    "family": "mysql2mysql",
+    "pipelineName": "mysql_mysql_e2e_basic",
+    "passwordRef": "MYSQL_PWD",
+    "schemaBundleHash": "generated-by-CaseGenMain",
+    "generatedBy": "builtin-baseline"
+  },
+  "preconditions": [
+    {
+      "type": "sql",
+      "target": "source",
+      "table": "full_copy",
+      "ddlFile": "preconditions/full_types_ddl.sql",
+      "insertFile": "preconditions/full_types_insert.sql"
+    }
+  ],
+  "steps": [
+    {
+      "step": "step1",
+      "fields": {
+        "name": "mysql_mysql_e2e_basic",
+        "globalCfg": "datax-global-config",
+        "dptId": "/2dfire/mis_centre",
+        "recept": "e2e-tester"
+      }
+    },
+    {
+      "step": "step2",
+      "reader": {
+        "impl": "com.qlangtech.tis.plugin.ds.mysql.MySQLV5DataSourceFactory",
+        "action": "useExisting",
+        "name": "order2"
+      },
+      "writer": {
+        "impl": "com.qlangtech.tis.plugin.ds.mysql.MySQLV5DataSourceFactory",
+        "action": "useExisting",
+        "name": "shop"
+      }
+    },
+    {
+      "step": "step3",
+      "plugin": {
+        "impl": "com.qlangtech.tis.plugin.datax.DataxMySQLReader",
+        "fields": {
+          "fetchSize": 2000,
+          "dbName": "order2",
+          "splitPk": false
+        }
+      }
+    },
+    {
+      "step": "step4",
+      "tables": [
+        {
+          "table": "full_copy",
+          "pk": [
+            "id"
+          ],
+          "columns": "*"
+        }
+      ]
+    },
+    {
+      "step": "step5",
+      "plugin": {
+        "impl": "com.qlangtech.tis.plugin.datax.DataxMySQLWriter",
+        "fields": {
+          "dbName": "shop",
+          "writeMode": "Insert",
+          "batchSize": 1024
+        }
+      }
+    },
+    {
+      "step": "step7",
+      "action": "create"
+    },
+    {
+      "step": "build",
+      "trigger": true,
+      "successText": "成功",
+      "timeoutMs": 900000
+    }
+  ],
+  "asserts": [
+    {
+      "type": "ui",
+      "expect": "buildProgressLiteralState=成功"
+    },
+    {
+      "type": "jdbc",
+      "sourceTable": "full_copy",
+      "targetTable": "full_copy",
+      "orderBy": "id",
+      "normalize": [
+        "bit",
+        "blob",
+        "geometry",
+        "decimal",
+        "datetime",
+        "float"
+      ],
+      "dedupTargetRows": true
+    }
+  ]
+}

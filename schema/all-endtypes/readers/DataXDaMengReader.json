@@ -1,0 +1,49 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.dameng.reader.DataXDaMengReader",
+	"displayName":"DaMeng",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.dameng.reader.DataXDaMengReader",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"template":{
+							"default":"com.qlangtech.tis.plugin.datax.dameng.reader.DataXDaMengReader.getDftTemplate()",
+							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.dameng.reader.DataXDaMengReader.getDftTemplate()\"",
+							"type":"string"
+						},
+						"fetchSize":{
+							"default":2000,
+							"description":"执行数据批量导出时单次从数据库中提取记录条数，可以有效减少网络IO次数，提升导出效率。切忌不能设置太大以免OOM发生\n `default`:2000",
+							"type":"integer"
+						},
+						"dbName":{
+							"description":"\n需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n1. DaMeng:hetero=datasource,impl=com.qlangtech.tis.plugin.datax.dameng.ds.DaMengDataSourceFactory",
+							"type":"string"
+						}
+					},
+					"required":[
+						"template",
+						"fetchSize",
+						"dbName"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"DaMeng",
+		"strict":true
+	},
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.dbName` : \n   \n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. DaMeng:hetero=datasource,impl=com.qlangtech.tis.plugin.datax.dameng.ds.DaMengDataSourceFactory\n3. `vals.fetchSize` : \n   执行数据批量导出时单次从数据库中提取记录条数，可以有效减少网络IO次数，提升导出效率。切忌不能设置太大以免OOM发生\n    `default`:2000\n4. `vals.template` : \n   无特殊情况请不要修改模版内容，避免不必要的错误\n    `default`:\"com.qlangtech.tis.plugin.datax.dameng.reader.DataXDaMengReader.getDftTemplate()\""
+}
