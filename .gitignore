@@ -45,3 +45,4 @@ tis-e2e-test-frontend/.angular/
 results/
 ### e2e 本地运行时配置（各机器自配，不入库；示例见 llm.json.example）###
 matrix/llm.json
+*.bak
