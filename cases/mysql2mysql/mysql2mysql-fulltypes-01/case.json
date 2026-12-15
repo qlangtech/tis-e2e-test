@@ -25,7 +25,7 @@
 		},
 		"sourceEndType":"mysql",
 		"targetEndType":"mysql",
-		"schemaBundleHash":"fa96051df27429fa7713d7bc06812ead"
+		"schemaBundleHash":"c5f4a0656aad079d1b731b8fc1de8c2a"
 	},
 	"preconditions":[
 		{

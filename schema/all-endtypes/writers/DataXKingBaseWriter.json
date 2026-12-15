@@ -19,11 +19,6 @@
 							"description":" 写入数据到目的表后，会执行这里的标准语句。（原理同 preSql ）",
 							"type":"string"
 						},
-						"template":{
-							"default":"com.qlangtech.tis.plugin.datax.DataXPostgresqlWriter.getDftTemplate()",
-							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.DataXPostgresqlWriter.getDftTemplate()\"",
-							"type":"string"
-						},
 						"dbName":{
 							"description":"\n需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n1. KingBase-V9x:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.kingbase.KingBaseDataSourceFactory",
 							"type":"string"
@@ -39,7 +34,6 @@
 						}
 					},
 					"required":[
-						"template",
 						"dbName"
 					]
 				}
@@ -52,5 +46,5 @@
 		"name":"KingBase",
 		"strict":true
 	},
-	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.dbName` : \n   \n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. KingBase-V9x:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.kingbase.KingBaseDataSourceFactory\n3. `vals.preSql` :  描述：写入数据到目的表前，会先执行这里的标准语句。如果 Sql 中有你需要操作到的表名称，请使用 `@table` 表示，这样在实际执行 Sql 语句时，会对变量按照实际表名称进行替换。比如你的任务是要写入到目的端的100个同构分表(表名称为:datax_00,datax01, ... datax_98,datax_99)，并且你希望导入数据前，先对表中数据进行删除操作，那么你可以这样配置：`\"preSql\":[\"delete from 表名\"]`，效果是：在执行到每个表写入数据前，会先执行对应的 delete from 对应表名称,例子:delete from @table\n4. `vals.postSql` :  写入数据到目的表后，会执行这里的标准语句。（原理同 preSql ）\n5. `vals.batchSize` : \n    * 描述：一次性批量提交的记录数大小，该值可以极大减少DataX与Mysql的网络交互次数，并提升整体吞吐量。但是该值设置过大可能会造成DataX运行进程OOM情况。\n    `default`:1000\n6. `vals.template` : \n   无特殊情况请不要修改模版内容，避免不必要的错误\n    `default`:\"com.qlangtech.tis.plugin.datax.DataXPostgresqlWriter.getDftTemplate()\""
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.dbName` : \n   \n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. KingBase-V9x:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.kingbase.KingBaseDataSourceFactory\n3. `vals.preSql` :  描述：写入数据到目的表前，会先执行这里的标准语句。如果 Sql 中有你需要操作到的表名称，请使用 `@table` 表示，这样在实际执行 Sql 语句时，会对变量按照实际表名称进行替换。比如你的任务是要写入到目的端的100个同构分表(表名称为:datax_00,datax01, ... datax_98,datax_99)，并且你希望导入数据前，先对表中数据进行删除操作，那么你可以这样配置：`\"preSql\":[\"delete from 表名\"]`，效果是：在执行到每个表写入数据前，会先执行对应的 delete from 对应表名称,例子:delete from @table\n4. `vals.postSql` :  写入数据到目的表后，会执行这里的标准语句。（原理同 preSql ）\n5. `vals.batchSize` : \n    * 描述：一次性批量提交的记录数大小，该值可以极大减少DataX与Mysql的网络交互次数，并提升整体吞吐量。但是该值设置过大可能会造成DataX运行进程OOM情况。\n    `default`:1000"
 }

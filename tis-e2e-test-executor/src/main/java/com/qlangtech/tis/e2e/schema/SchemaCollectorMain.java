@@ -195,7 +195,10 @@ public class SchemaCollectorMain {
         DescribableImpl pluginImpl = new DescribableImpl(descriptor.clazz, Optional.empty());
         pluginImpl.addImpl(implClazz);
 
-        DescriptorsJSONForAIPrompt aiPrompt = DescriptorsJSONForAIPrompt.desc(pluginImpl).getValue();
+        // lean 模式：过滤 required 且有默认值的属性（fetchSize/splitPk/template 之类）——
+        // e2e 走真实 UI 表单，前端会预填默认值，runner 本就不该填这些字段；产物只喂 LLM 参考，
+        // 实例不经无头构建，可安全开启（MCP/AI 向导链路不可开，见 desc javadoc）
+        DescriptorsJSONForAIPrompt aiPrompt = DescriptorsJSONForAIPrompt.desc(pluginImpl, true).getValue();
         DescriptorsJSONForAIPrompt.AISchemaDescriptorsMeta meta =
                 (DescriptorsJSONForAIPrompt.AISchemaDescriptorsMeta) aiPrompt.getDescriptorsJSON();
 

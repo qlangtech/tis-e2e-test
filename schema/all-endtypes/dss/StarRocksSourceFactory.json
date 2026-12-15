@@ -20,11 +20,6 @@
 							"description":"StarRocks数据库的密码",
 							"type":"string"
 						},
-						"port":{
-							"default":9030,
-							"description":"\n `default`:9030",
-							"type":"integer"
-						},
 						"dbName":{
 							"pattern":"[A-Z\\da-z_\\-]+",
 							"description":"Doris表的数据库名称",
@@ -35,30 +30,16 @@
 							"description":"数据源实例名称，请起一个有意义且唯一的名称",
 							"type":"string"
 						},
-						"loadUrl":{
-							"default":"[]",
-							"description":"\nDoris FE的地址用于Streamload，可以为多个fe地址，fe_ip:fe_http_port\n样例：\n\n```json\n[\"172.28.17.100:8030\", \"172.28.17.100:8030\"]\n```\n `default`:\"[]\"",
-							"type":"string"
-						},
 						"nodeDesc":{
 							"pattern":"[-A-Za-z0-9+&@#/%?=~_|!,.;]+[-A-Za-z0-9+&@#/%=~_|]",
 							"description":"目标数据库的 JDBC 连接信息，用于执行preSql及postSql,例子:172.28.17.100",
 							"type":"string"
-						},
-						"userName":{
-							"default":"root",
-							"pattern":"[A-Z\\da-z_\\-\\.\\$]+",
-							"description":"Doris数据库的用户名\n `default`:\"root\"",
-							"type":"string"
 						}
 					},
 					"required":[
-						"port",
 						"dbName",
 						"name",
-						"loadUrl",
-						"nodeDesc",
-						"userName"
+						"nodeDesc"
 					]
 				}
 			},
@@ -70,5 +51,5 @@
 		"name":"StarRocks",
 		"strict":true
 	},
-	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.name` : 数据源实例名称，请起一个有意义且唯一的名称\n3. `vals.nodeDesc` : 目标数据库的 JDBC 连接信息，用于执行preSql及postSql,例子:172.28.17.100\n4. `vals.port` : \n   \n    `default`:9030\n5. `vals.dbName` : Doris表的数据库名称\n6. `vals.userName` : \n   Doris数据库的用户名\n    `default`:\"root\"\n7. `vals.password` : StarRocks数据库的密码\n8. `vals.loadUrl` : \n   \n   Doris FE的地址用于Streamload，可以为多个fe地址，fe_ip:fe_http_port\n   样例：\n   \n   ```json\n   [\"172.28.17.100:8030\", \"172.28.17.100:8030\"]\n   ```\n    `default`:\"[]\""
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.name` : 数据源实例名称，请起一个有意义且唯一的名称\n3. `vals.nodeDesc` : 目标数据库的 JDBC 连接信息，用于执行preSql及postSql,例子:172.28.17.100\n4. `vals.dbName` : Doris表的数据库名称\n5. `vals.password` : StarRocks数据库的密码"
 }

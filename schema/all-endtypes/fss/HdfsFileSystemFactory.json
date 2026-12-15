@@ -53,15 +53,6 @@
 							],
 							"description":"当选择为'on', 开启kerberos客户端认证"
 						},
-						"userHostname":{
-							"default":false,
-							"description":"当客户端导入数据到HDFS过程中，客户端会使用hostname（域名）而不是ip地址的方式去连接HDFS DataNode地址。当用户利用Docker Compose的方式启动hadoop环境(例如：[Hudi测试环境](https://hudi.apache.org/docs/next/docker_demo))\n，客户端取得的DataNode地址一般会是Docker容器的内部Ip地址，从容器外部是访问不到的，此时将该选项设置为`是`，可以解决数据无法导入到HDFS的问题。\n\n详细请查看[https://segmentfault.com/q/1010000008473574](https://segmentfault.com/q/1010000008473574)\n\n当选择`是`，在创HDFS FileSystem实例时加上如下参数：\n```java\n  conf.set(\"dfs.client.use.datanode.hostname\", \"true\");\n```\n `default`:false 枚举说明：1.\"true\": 是,2.\"false\": 否",
-							"type":"boolean",
-							"enum":[
-								true,
-								false
-							]
-						},
 						"name":{
 							"pattern":"[A-Z\\da-z_\\-]+",
 							"description":"",
@@ -71,19 +62,12 @@
 							"pattern":"/([\\w\\d-_\\.]+/)*([\\w\\d-_\\.\\*]*)",
 							"description":"系统会将源数据导入到该子目录下，用户需要保证该子目录有读/写权限,例子:/user/admin",
 							"type":"string"
-						},
-						"hdfsSiteContent":{
-							"default":"com.qlangtech.tis.hdfs.impl.HdfsFileSystemFactory.dftHdfsSiteContent()",
-							"description":"\n配置实例,实现了HDFS HA高可用方案：\n\n[hdfs-site.xml参数详解](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/hdfs-default.xml)\n\n```xml\n<configuration>\n    <property>\n        <name>fs.defaultFS</name>\n        <value>hdfs://192.168.28.200</value>\n    </property>\n</configuration>\n```\n `default`:\"com.qlangtech.tis.hdfs.impl.HdfsFileSystemFactory.dftHdfsSiteContent()\"",
-							"type":"string"
 						}
 					},
 					"required":[
 						"userToken",
-						"userHostname",
 						"name",
-						"rootDir",
-						"hdfsSiteContent"
+						"rootDir"
 					]
 				}
 			},
@@ -95,5 +79,5 @@
 		"name":"HDFS",
 		"strict":true
 	},
-	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.name`\n3. `vals.userHostname` : \n   当客户端导入数据到HDFS过程中，客户端会使用hostname（域名）而不是ip地址的方式去连接HDFS DataNode地址。当用户利用Docker Compose的方式启动hadoop环境(例如：[Hudi测试环境](https://hudi.apache.org/docs/next/docker_demo))\n   ，客户端取得的DataNode地址一般会是Docker容器的内部Ip地址，从容器外部是访问不到的，此时将该选项设置为`是`，可以解决数据无法导入到HDFS的问题。\n   \n   详细请查看[https://segmentfault.com/q/1010000008473574](https://segmentfault.com/q/1010000008473574)\n   \n   当选择`是`，在创HDFS FileSystem实例时加上如下参数：\n   ```java\n     conf.set(\"dfs.client.use.datanode.hostname\", \"true\");\n   ```\n    `default`:false\n4. `vals.rootDir` : 系统会将源数据导入到该子目录下，用户需要保证该子目录有读/写权限,例子:/user/admin\n5. `vals.userToken` : 当选择为'on', 开启kerberos客户端认证\n   * `$id`属性为:off\n      1. `vals.userToken.$id` : 代表本`oneOf`之一的标识符\n   * `$id`属性为:kerberos\n      1. `vals.userToken.kerberos` : \n         开启kerberos客户端认证\n         需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n         1. kerberos:hetero=params-cfg,impl=com.qlangtech.tis.kerberos.KerberosCfg\n      2. `vals.userToken.$id` : 代表本`oneOf`之一的标识符\n6. `vals.hdfsSiteContent` : \n   \n   配置实例,实现了HDFS HA高可用方案：\n   \n   [hdfs-site.xml参数详解](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/hdfs-default.xml)\n   \n   ```xml\n   <configuration>\n       <property>\n           <name>fs.defaultFS</name>\n           <value>hdfs://192.168.28.200</value>\n       </property>\n   </configuration>\n   ```\n    `default`:\"com.qlangtech.tis.hdfs.impl.HdfsFileSystemFactory.dftHdfsSiteContent()\""
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.name`\n3. `vals.rootDir` : 系统会将源数据导入到该子目录下，用户需要保证该子目录有读/写权限,例子:/user/admin\n4. `vals.userToken` : 当选择为'on', 开启kerberos客户端认证\n   * `$id`属性为:off\n      1. `vals.userToken.$id` : 代表本`oneOf`之一的标识符\n   * `$id`属性为:kerberos\n      1. `vals.userToken.kerberos` : \n         开启kerberos客户端认证\n         需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n         1. kerberos:hetero=params-cfg,impl=com.qlangtech.tis.kerberos.KerberosCfg\n      2. `vals.userToken.$id` : 代表本`oneOf`之一的标识符"
 }

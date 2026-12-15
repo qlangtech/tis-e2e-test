@@ -15,19 +15,9 @@
 					"additionalProperties":false,
 					"type":"object",
 					"properties":{
-						"template":{
-							"default":"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter.getDftTemplate()",
-							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter.getDftTemplate()\"",
-							"type":"string"
-						},
 						"settings":{
 							"default":"{\"index\" :{\"number_of_shards\": 1, \"number_of_replicas\": 0}}",
 							"description":" \n 创建index时候的settings, 与elasticsearch官方相同，详细配置请参考：[index-modules-settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-settings)\n `default`:\"{\\\"index\\\" :{\\\"number_of_shards\\\": 1, \\\"number_of_replicas\\\": 0}}\"",
-							"type":"string"
-						},
-						"index":{
-							"pattern":"(^_([a-zA-Z0-9]_?)*$)|(^[a-zA-Z0-9](_?[a-zA-Z0-9])*_?$)",
-							"description":"Elasticsearch中的index名\n `default`:null",
 							"type":"string"
 						},
 						"aliasMode":{
@@ -133,9 +123,7 @@
 						}
 					},
 					"required":[
-						"template",
-						"endpoint",
-						"index"
+						"endpoint"
 					]
 				}
 			},
@@ -147,5 +135,5 @@
 		"name":"Elasticsearch",
 		"strict":true
 	},
-	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.endpoint` : \n   ElasticSearch的连接地址\n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. elasticToken:hetero=params-cfg,impl=com.qlangtech.tis.plugin.datax.elastic.ElasticEndpoint\n3. `vals.index` : \n   Elasticsearch中的index名\n    `default`:null\n4. `vals.cleanup` : \n   是否删除原表\n    `default`:false\n5. `vals.batchSize` : \n   每次批量数据的条数\n    `default`:1000\n6. `vals.trySize` : \n   失败后重试的次数\n    `default`:1\n7. `vals.timeout` : \n   客户端超时时间\n    `default`:600000\n8. `vals.discovery` : \n   启用节点发现将(轮询)并定期更新客户机中的服务器列表\n    `default`:false\n9. `vals.compression` : \n   http请求，开启压缩\n    `default`:true\n10. `vals.multiThread` : \n   http请求，是否有多线程\n    `default`:true\n11. `vals.ignoreWriteError` : \n   忽略写入错误，不重试，继续写入\n    `default`:false\n12. `vals.ignoreParseError` : \n   忽略解析数据格式错误，继续写入\n    `default`:true\n13. `vals.alias` : 数据导入完成后写入别名\n14. `vals.aliasMode` : \n   数据导入完成后增加别名的模式，append(增加模式), exclusive(只留这一个)\n    `default`:\"append\"\n15. `vals.settings` : \n    \n    创建index时候的settings, 与elasticsearch官方相同，详细配置请参考：[index-modules-settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-settings)\n    `default`:\"{\\\"index\\\" :{\\\"number_of_shards\\\": 1, \\\"number_of_replicas\\\": 0}}\"\n16. `vals.splitter` : \n   如果插入数据是array，就使用指定分隔符\n    `default`:\",\"\n17. `vals.dynamic` : \n   不使用datax的mappings，使用es自己的自动mappings\n    `default`:false\n18. `vals.template` : \n   无特殊情况请不要修改模版内容，避免不必要的错误\n    `default`:\"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter.getDftTemplate()\""
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.endpoint` : \n   ElasticSearch的连接地址\n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. elasticToken:hetero=params-cfg,impl=com.qlangtech.tis.plugin.datax.elastic.ElasticEndpoint\n3. `vals.cleanup` : \n   是否删除原表\n    `default`:false\n4. `vals.batchSize` : \n   每次批量数据的条数\n    `default`:1000\n5. `vals.trySize` : \n   失败后重试的次数\n    `default`:1\n6. `vals.timeout` : \n   客户端超时时间\n    `default`:600000\n7. `vals.discovery` : \n   启用节点发现将(轮询)并定期更新客户机中的服务器列表\n    `default`:false\n8. `vals.compression` : \n   http请求，开启压缩\n    `default`:true\n9. `vals.multiThread` : \n   http请求，是否有多线程\n    `default`:true\n10. `vals.ignoreWriteError` : \n   忽略写入错误，不重试，继续写入\n    `default`:false\n11. `vals.ignoreParseError` : \n   忽略解析数据格式错误，继续写入\n    `default`:true\n12. `vals.alias` : 数据导入完成后写入别名\n13. `vals.aliasMode` : \n   数据导入完成后增加别名的模式，append(增加模式), exclusive(只留这一个)\n    `default`:\"append\"\n14. `vals.settings` : \n    \n    创建index时候的settings, 与elasticsearch官方相同，详细配置请参考：[index-modules-settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-settings)\n    `default`:\"{\\\"index\\\" :{\\\"number_of_shards\\\": 1, \\\"number_of_replicas\\\": 0}}\"\n15. `vals.splitter` : \n   如果插入数据是array，就使用指定分隔符\n    `default`:\",\"\n16. `vals.dynamic` : \n   不使用datax的mappings，使用es自己的自动mappings\n    `default`:false"
 }

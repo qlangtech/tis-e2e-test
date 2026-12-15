@@ -15,11 +15,6 @@
 					"additionalProperties":false,
 					"type":"object",
 					"properties":{
-						"template":{
-							"default":"com.qlangtech.tis.plugin.datax.DataXMongodbReader.getDftTemplate()",
-							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.DataXMongodbReader.getDftTemplate()\"",
-							"type":"string"
-						},
 						"dbName":{
 							"description":"\n需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n1. MongoDB:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory",
 							"type":"string"
@@ -70,7 +65,6 @@
 						}
 					},
 					"required":[
-						"template",
 						"dbName",
 						"timeZone"
 					]
@@ -84,5 +78,5 @@
 		"name":"MongoDB",
 		"strict":true
 	},
-	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.dbName` : \n   \n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. MongoDB:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory\n3. `vals.timeZone` : 设置服务端所在时区，有两种输入方式：1. default 从下拉框中选择，2. customize：用户手动输入时区编码\n   * `$id`属性为:customize\n      1. `vals.timeZone.timeZone` : \n         设置服务端所在时区编码,例子:example：Asia/Shanghai\n         必须要符合java`java.time.ZoneId.of()`函数的解析规范\n      2. `vals.timeZone.$id` : 代表本`oneOf`之一的标识符\n   * `$id`属性为:default\n      1. `vals.timeZone.timeZone` : \n         选择服务端所在时区\n          `default`:\"com.qlangtech.tis.plugin.timezone.TISTimeZone.dftZoneId()\"\n      2. `vals.timeZone.$id` : 代表本`oneOf`之一的标识符\n4. `vals.template` : \n   无特殊情况请不要修改模版内容，避免不必要的错误\n    `default`:\"com.qlangtech.tis.plugin.datax.DataXMongodbReader.getDftTemplate()\""
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.dbName` : \n   \n   需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n   1. MongoDB:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory\n3. `vals.timeZone` : 设置服务端所在时区，有两种输入方式：1. default 从下拉框中选择，2. customize：用户手动输入时区编码\n   * `$id`属性为:customize\n      1. `vals.timeZone.timeZone` : \n         设置服务端所在时区编码,例子:example：Asia/Shanghai\n         必须要符合java`java.time.ZoneId.of()`函数的解析规范\n      2. `vals.timeZone.$id` : 代表本`oneOf`之一的标识符\n   * `$id`属性为:default\n      1. `vals.timeZone.timeZone` : \n         选择服务端所在时区\n          `default`:\"com.qlangtech.tis.plugin.timezone.TISTimeZone.dftZoneId()\"\n      2. `vals.timeZone.$id` : 代表本`oneOf`之一的标识符"
 }
