@@ -81,8 +81,10 @@ import java.util.Optional;
  */
 public class SchemaCollectorMain {
 
-    /** 输出目录（相对工程根） */
+    /** 输出目录（相对工程根）：lean schema（喂 LLM prompt，required+default 字段已过滤） */
     static final String OUT_REL = "schema/all-endtypes";
+    /** full schema（供 CaseValidator 强校验，未经 lean 过滤），位于输出目录的 full/ 子树 */
+    static final String OUT_FULL_SUBDIR = "full";
 
     /**
      * 不属 reader/writer/ds/fs 扩展点的管道公共件（显式小清单，按需追加）。
@@ -128,7 +130,8 @@ public class SchemaCollectorMain {
             for (String implClazz : roleEntry.getValue()) {
                 total++;
                 try {
-                    collectOne(role, roleDir, implClazz, bundle, implIndex);
+                    collectOne(role, roleDir, outDir.resolve(OUT_FULL_SUBDIR).resolve(role + "s"),
+                            implClazz, bundle, implIndex);
                 } catch (Exception e) {
                     failures.add(implClazz + " -> " + e.getMessage());
                     System.err.println("FAIL collect " + implClazz + ": " + e);
@@ -185,7 +188,7 @@ public class SchemaCollectorMain {
         return impls;
     }
 
-    private static void collectOne(String role, Path roleDir, String implClazz,
+    private static void collectOne(String role, Path roleDir, Path fullRoleDir, String implClazz,
                                    JSONObject bundle, JSONArray implIndex) throws Exception {
         Descriptor descriptor = TIS.get().getDescriptor(implClazz);
         if (descriptor == null) {
@@ -201,6 +204,13 @@ public class SchemaCollectorMain {
         DescriptorsJSONForAIPrompt aiPrompt = DescriptorsJSONForAIPrompt.desc(pluginImpl, true).getValue();
         DescriptorsJSONForAIPrompt.AISchemaDescriptorsMeta meta =
                 (DescriptorsJSONForAIPrompt.AISchemaDescriptorsMeta) aiPrompt.getDescriptorsJSON();
+
+        // full 模式：未经 lean 过滤，供 CaseValidator 对字段值做强 type/enum 校验——
+        // "合法覆盖默认值"是真实场景（如模板钉 writeMode=Insert 而平台默认 replace），
+        // 被 lean 过滤字段上的类型错误只有 full schema 才能拦截
+        DescriptorsJSONForAIPrompt fullPrompt = DescriptorsJSONForAIPrompt.desc(pluginImpl, false).getValue();
+        DescriptorsJSONForAIPrompt.AISchemaDescriptorsMeta fullMeta =
+                (DescriptorsJSONForAIPrompt.AISchemaDescriptorsMeta) fullPrompt.getDescriptorsJSON();
 
         for (Map.Entry<String, Pair<TISJsonSchema, Descriptor>> entry : meta.descSchemaRegister.entrySet()) {
             String registeredImpl = entry.getKey();
@@ -222,6 +232,20 @@ public class SchemaCollectorMain {
             bundle.put(registeredImpl, record);
             writeRecord(role, roleDir, record, registeredImpl);
 
+            // full 记录：同构 record，jsonSchema 换成未过滤版本（不进 _bundle，不进 prompt）
+            Pair<TISJsonSchema, Descriptor> fullEntry = fullMeta.descSchemaRegister.get(registeredImpl);
+            if (fullEntry != null) {
+                JSONObject fullRecord = new JSONObject(true);
+                fullRecord.put("impl", registeredImpl);
+                fullRecord.put("displayName", entry.getValue().getValue().getDisplayName());
+                fullRecord.put("jsonSchema", JSON.parse(JsonUtil.toString(fullEntry.getKey().root(), true)));
+                fullRecord.put("fieldsDescText", "");
+                writeRecord("full/" + role, fullRoleDir, fullRecord, registeredImpl);
+            } else {
+                System.err.println("WARN full schema missing for " + registeredImpl
+                        + " (lean/full register keyset mismatch)");
+            }
+
             // index 只登记主 impl（嵌套注册的以 impls 维度去重登记为所属 role）
             if (registeredImpl.equals(implClazz)) {
                 JSONObject idx = new JSONObject(true);
@@ -230,6 +254,7 @@ public class SchemaCollectorMain {
                 idx.put("displayName", entry.getValue().getValue().getDisplayName());
                 putEndType(idx, entry.getValue().getValue());
                 idx.put("schemaFile", role + "s/" + simpleName(registeredImpl) + ".json");
+                idx.put("schemaFullFile", OUT_FULL_SUBDIR + "/" + role + "s/" + simpleName(registeredImpl) + ".json");
                 implIndex.add(idx);
             }
         }

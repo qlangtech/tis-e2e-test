@@ -1,0 +1,34 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.transformer.RecordTransformerRules",
+	"displayName":"RecordTransformerRules",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.transformer.RecordTransformerRules",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"rules":{
+							"description":"",
+							"type":"array"
+						}
+					}
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"RecordTransformerRules",
+		"strict":true
+	},
+	"fieldsDescText":""
+}

@@ -1,0 +1,74 @@
+{
+	"impl":"com.qlangtech.tis.plugin.ds.starrocks.StarRocksSourceFactory",
+	"displayName":"StarRocks",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.ds.starrocks.StarRocksSourceFactory",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"password":{
+							"pattern":"^$|.*\\S.*",
+							"description":"StarRocks数据库的密码",
+							"type":"string"
+						},
+						"port":{
+							"default":9030,
+							"description":"\n `default`:9030",
+							"type":"integer"
+						},
+						"dbName":{
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"Doris表的数据库名称",
+							"type":"string"
+						},
+						"name":{
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"数据源实例名称，请起一个有意义且唯一的名称",
+							"type":"string"
+						},
+						"loadUrl":{
+							"default":"[]",
+							"description":"\nDoris FE的地址用于Streamload，可以为多个fe地址，fe_ip:fe_http_port\n样例：\n\n```json\n[\"172.28.17.100:8030\", \"172.28.17.100:8030\"]\n```\n `default`:\"[]\"",
+							"type":"string"
+						},
+						"nodeDesc":{
+							"pattern":"[-A-Za-z0-9+&@#/%?=~_|!,.;]+[-A-Za-z0-9+&@#/%=~_|]",
+							"description":"目标数据库的 JDBC 连接信息，用于执行preSql及postSql,例子:172.28.17.100",
+							"type":"string"
+						},
+						"userName":{
+							"default":"root",
+							"pattern":"[A-Z\\da-z_\\-\\.\\$]+",
+							"description":"Doris数据库的用户名\n `default`:\"root\"",
+							"type":"string"
+						}
+					},
+					"required":[
+						"port",
+						"dbName",
+						"name",
+						"loadUrl",
+						"nodeDesc",
+						"userName"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"StarRocks",
+		"strict":true
+	},
+	"fieldsDescText":""
+}

@@ -1,5 +1,5 @@
 {
-	"generatedAt":"2026-12-15T18:56:55.183056",
+	"generatedAt":"2026-12-16T00:14:12.754254",
 	"implCount":49,
 	"impls":[
 		{
@@ -8,7 +8,8 @@
 			"displayName":"DaMeng",
 			"endType":"daMeng",
 			"endTypeDesc":"daMeng",
-			"schemaFile":"readers/DataXDaMengReader.json"
+			"schemaFile":"readers/DataXDaMengReader.json",
+			"schemaFullFile":"full/readers/DataXDaMengReader.json"
 		},
 		{
 			"role":"reader",
@@ -16,7 +17,8 @@
 			"displayName":"Doris",
 			"endType":"doris",
 			"endTypeDesc":"doris",
-			"schemaFile":"readers/DataXDorisReader.json"
+			"schemaFile":"readers/DataXDorisReader.json",
+			"schemaFullFile":"full/readers/DataXDorisReader.json"
 		},
 		{
 			"role":"reader",
@@ -24,7 +26,8 @@
 			"displayName":"Kafka",
 			"endType":"kafka",
 			"endTypeDesc":"kafka",
-			"schemaFile":"readers/DataXKafkaReader.json"
+			"schemaFile":"readers/DataXKafkaReader.json",
+			"schemaFullFile":"full/readers/DataXKafkaReader.json"
 		},
 		{
 			"role":"reader",
@@ -32,7 +35,8 @@
 			"displayName":"KingBase",
 			"endType":"kingbase",
 			"endTypeDesc":"kingbase",
-			"schemaFile":"readers/DataXKingBaseReader.json"
+			"schemaFile":"readers/DataXKingBaseReader.json",
+			"schemaFullFile":"full/readers/DataXKingBaseReader.json"
 		},
 		{
 			"role":"reader",
@@ -40,7 +44,8 @@
 			"displayName":"MariaDB",
 			"endType":"mariaDB",
 			"endTypeDesc":"mariaDB",
-			"schemaFile":"readers/DataXMariaReader.json"
+			"schemaFile":"readers/DataXMariaReader.json",
+			"schemaFullFile":"full/readers/DataXMariaReader.json"
 		},
 		{
 			"role":"reader",
@@ -48,7 +53,8 @@
 			"displayName":"MongoDB",
 			"endType":"mongoDB",
 			"endTypeDesc":"mongoDB",
-			"schemaFile":"readers/DataXMongodbReader.json"
+			"schemaFile":"readers/DataXMongodbReader.json",
+			"schemaFullFile":"full/readers/DataXMongodbReader.json"
 		},
 		{
 			"role":"reader",
@@ -56,7 +62,8 @@
 			"displayName":"MySQL",
 			"endType":"mysql",
 			"endTypeDesc":"mysql",
-			"schemaFile":"readers/DataxMySQLReader.json"
+			"schemaFile":"readers/DataxMySQLReader.json",
+			"schemaFullFile":"full/readers/DataxMySQLReader.json"
 		},
 		{
 			"role":"reader",
@@ -64,7 +71,8 @@
 			"displayName":"Oracle",
 			"endType":"oracle",
 			"endTypeDesc":"oracle",
-			"schemaFile":"readers/DataXOracleReader.json"
+			"schemaFile":"readers/DataXOracleReader.json",
+			"schemaFullFile":"full/readers/DataXOracleReader.json"
 		},
 		{
 			"role":"reader",
@@ -72,7 +80,8 @@
 			"displayName":"PostgreSQL",
 			"endType":"pg",
 			"endTypeDesc":"pg",
-			"schemaFile":"readers/DataXPostgresqlReader.json"
+			"schemaFile":"readers/DataXPostgresqlReader.json",
+			"schemaFullFile":"full/readers/DataXPostgresqlReader.json"
 		},
 		{
 			"role":"reader",
@@ -80,7 +89,8 @@
 			"displayName":"SqlServer",
 			"endType":"sqlServer",
 			"endTypeDesc":"sqlServer",
-			"schemaFile":"readers/DataXSqlserverReader.json"
+			"schemaFile":"readers/DataXSqlserverReader.json",
+			"schemaFullFile":"full/readers/DataXSqlserverReader.json"
 		},
 		{
 			"role":"reader",
@@ -88,7 +98,8 @@
 			"displayName":"TDFS",
 			"endType":"t-dfs",
 			"endTypeDesc":"t-dfs",
-			"schemaFile":"readers/DataXDFSReader.json"
+			"schemaFile":"readers/DataXDFSReader.json",
+			"schemaFullFile":"full/readers/DataXDFSReader.json"
 		},
 		{
 			"role":"writer",
@@ -96,7 +107,8 @@
 			"displayName":"Aliyun-ODPS",
 			"endType":"aliyunOdps",
 			"endTypeDesc":"aliyunOdps",
-			"schemaFile":"writers/DataXOdpsWriter.json"
+			"schemaFile":"writers/DataXOdpsWriter.json",
+			"schemaFullFile":"full/writers/DataXOdpsWriter.json"
 		},
 		{
 			"role":"writer",
@@ -104,7 +116,8 @@
 			"displayName":"ClickHouse",
 			"endType":"clickhouse",
 			"endTypeDesc":"clickhouse",
-			"schemaFile":"writers/DataXClickhouseWriter.json"
+			"schemaFile":"writers/DataXClickhouseWriter.json",
+			"schemaFullFile":"full/writers/DataXClickhouseWriter.json"
 		},
 		{
 			"role":"writer",
@@ -112,7 +125,8 @@
 			"displayName":"DaMeng",
 			"endType":"daMeng",
 			"endTypeDesc":"daMeng",
-			"schemaFile":"writers/DataXDaMengWriter.json"
+			"schemaFile":"writers/DataXDaMengWriter.json",
+			"schemaFullFile":"full/writers/DataXDaMengWriter.json"
 		},
 		{
 			"role":"writer",
@@ -120,7 +134,8 @@
 			"displayName":"Doris",
 			"endType":"doris",
 			"endTypeDesc":"doris",
-			"schemaFile":"writers/DataXDorisWriter.json"
+			"schemaFile":"writers/DataXDorisWriter.json",
+			"schemaFullFile":"full/writers/DataXDorisWriter.json"
 		},
 		{
 			"role":"writer",
@@ -128,7 +143,8 @@
 			"displayName":"Elasticsearch",
 			"endType":"es",
 			"endTypeDesc":"es",
-			"schemaFile":"writers/DataXElasticsearchWriter.json"
+			"schemaFile":"writers/DataXElasticsearchWriter.json",
+			"schemaFullFile":"full/writers/DataXElasticsearchWriter.json"
 		},
 		{
 			"role":"writer",
@@ -136,7 +152,8 @@
 			"displayName":"Hive",
 			"endType":"hms",
 			"endTypeDesc":"hms",
-			"schemaFile":"writers/DataXHiveWriter.json"
+			"schemaFile":"writers/DataXHiveWriter.json",
+			"schemaFullFile":"full/writers/DataXHiveWriter.json"
 		},
 		{
 			"role":"writer",
@@ -144,7 +161,8 @@
 			"displayName":"Iceberg Writer",
 			"endType":"iceberg",
 			"endTypeDesc":"iceberg",
-			"schemaFile":"writers/DataxIcebergWriter.json"
+			"schemaFile":"writers/DataxIcebergWriter.json",
+			"schemaFullFile":"full/writers/DataxIcebergWriter.json"
 		},
 		{
 			"role":"writer",
@@ -152,7 +170,8 @@
 			"displayName":"Kafka",
 			"endType":"kafka",
 			"endTypeDesc":"kafka",
-			"schemaFile":"writers/DataXKafkaWriter.json"
+			"schemaFile":"writers/DataXKafkaWriter.json",
+			"schemaFullFile":"full/writers/DataXKafkaWriter.json"
 		},
 		{
 			"role":"writer",
@@ -160,7 +179,8 @@
 			"displayName":"KingBase",
 			"endType":"kingbase",
 			"endTypeDesc":"kingbase",
-			"schemaFile":"writers/DataXKingBaseWriter.json"
+			"schemaFile":"writers/DataXKingBaseWriter.json",
+			"schemaFullFile":"full/writers/DataXKingBaseWriter.json"
 		},
 		{
 			"role":"writer",
@@ -168,7 +188,8 @@
 			"displayName":"MariaDB",
 			"endType":"mariaDB",
 			"endTypeDesc":"mariaDB",
-			"schemaFile":"writers/DataXMariaWriter.json"
+			"schemaFile":"writers/DataXMariaWriter.json",
+			"schemaFullFile":"full/writers/DataXMariaWriter.json"
 		},
 		{
 			"role":"writer",
@@ -176,7 +197,8 @@
 			"displayName":"MongoDB",
 			"endType":"mongoDB",
 			"endTypeDesc":"mongoDB",
-			"schemaFile":"writers/DataXMongodbWriter.json"
+			"schemaFile":"writers/DataXMongodbWriter.json",
+			"schemaFullFile":"full/writers/DataXMongodbWriter.json"
 		},
 		{
 			"role":"writer",
@@ -184,7 +206,8 @@
 			"displayName":"MySQL",
 			"endType":"mysql",
 			"endTypeDesc":"mysql",
-			"schemaFile":"writers/DataxMySQLWriter.json"
+			"schemaFile":"writers/DataxMySQLWriter.json",
+			"schemaFullFile":"full/writers/DataxMySQLWriter.json"
 		},
 		{
 			"role":"writer",
@@ -192,7 +215,8 @@
 			"displayName":"Oracle",
 			"endType":"oracle",
 			"endTypeDesc":"oracle",
-			"schemaFile":"writers/DataXOracleWriter.json"
+			"schemaFile":"writers/DataXOracleWriter.json",
+			"schemaFullFile":"full/writers/DataXOracleWriter.json"
 		},
 		{
 			"role":"writer",
@@ -200,7 +224,8 @@
 			"displayName":"Paimon",
 			"endType":"paimon",
 			"endTypeDesc":"paimon",
-			"schemaFile":"writers/DataxPaimonWriter.json"
+			"schemaFile":"writers/DataxPaimonWriter.json",
+			"schemaFullFile":"full/writers/DataxPaimonWriter.json"
 		},
 		{
 			"role":"writer",
@@ -208,7 +233,8 @@
 			"displayName":"PostgreSQL",
 			"endType":"pg",
 			"endTypeDesc":"pg",
-			"schemaFile":"writers/DataXPostgresqlWriter.json"
+			"schemaFile":"writers/DataXPostgresqlWriter.json",
+			"schemaFullFile":"full/writers/DataXPostgresqlWriter.json"
 		},
 		{
 			"role":"writer",
@@ -216,7 +242,8 @@
 			"displayName":"Spark",
 			"endType":"spark",
 			"endTypeDesc":"spark",
-			"schemaFile":"writers/DataXSparkWriter.json"
+			"schemaFile":"writers/DataXSparkWriter.json",
+			"schemaFullFile":"full/writers/DataXSparkWriter.json"
 		},
 		{
 			"role":"writer",
@@ -224,7 +251,8 @@
 			"displayName":"SqlServer",
 			"endType":"sqlServer",
 			"endTypeDesc":"sqlServer",
-			"schemaFile":"writers/DataXSqlserverWriter.json"
+			"schemaFile":"writers/DataXSqlserverWriter.json",
+			"schemaFullFile":"full/writers/DataXSqlserverWriter.json"
 		},
 		{
 			"role":"writer",
@@ -232,7 +260,8 @@
 			"displayName":"StarRocks",
 			"endType":"starRocks",
 			"endTypeDesc":"starRocks",
-			"schemaFile":"writers/DataXStarRocksWriter.json"
+			"schemaFile":"writers/DataXStarRocksWriter.json",
+			"schemaFullFile":"full/writers/DataXStarRocksWriter.json"
 		},
 		{
 			"role":"writer",
@@ -240,7 +269,8 @@
 			"displayName":"TDFS",
 			"endType":"t-dfs",
 			"endTypeDesc":"t-dfs",
-			"schemaFile":"writers/DataXDFSWriter.json"
+			"schemaFile":"writers/DataXDFSWriter.json",
+			"schemaFullFile":"full/writers/DataXDFSWriter.json"
 		},
 		{
 			"role":"ds",
@@ -248,7 +278,8 @@
 			"displayName":"AliyunODPS",
 			"endType":"aliyunOdps",
 			"endTypeDesc":"aliyunOdps",
-			"schemaFile":"dss/OdpsDataSourceFactory.json"
+			"schemaFile":"dss/OdpsDataSourceFactory.json",
+			"schemaFullFile":"full/dss/OdpsDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -256,7 +287,8 @@
 			"displayName":"ClickHouse",
 			"endType":"clickhouse",
 			"endTypeDesc":"clickhouse",
-			"schemaFile":"dss/ClickHouseDataSourceFactory.json"
+			"schemaFile":"dss/ClickHouseDataSourceFactory.json",
+			"schemaFullFile":"full/dss/ClickHouseDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -264,7 +296,8 @@
 			"displayName":"DaMeng",
 			"endType":"daMeng",
 			"endTypeDesc":"daMeng",
-			"schemaFile":"dss/DaMengDataSourceFactory.json"
+			"schemaFile":"dss/DaMengDataSourceFactory.json",
+			"schemaFullFile":"full/dss/DaMengDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -272,7 +305,8 @@
 			"displayName":"Doris",
 			"endType":"doris",
 			"endTypeDesc":"doris",
-			"schemaFile":"dss/DorisSourceFactory.json"
+			"schemaFile":"dss/DorisSourceFactory.json",
+			"schemaFullFile":"full/dss/DorisSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -280,7 +314,8 @@
 			"displayName":"Hiveserver2",
 			"endType":"hms",
 			"endTypeDesc":"hms",
-			"schemaFile":"dss/Hiveserver2DataSourceFactory.json"
+			"schemaFile":"dss/Hiveserver2DataSourceFactory.json",
+			"schemaFullFile":"full/dss/Hiveserver2DataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -288,7 +323,8 @@
 			"displayName":"KingBase-V9x",
 			"endType":"kingbase",
 			"endTypeDesc":"kingbase",
-			"schemaFile":"dss/KingBaseDataSourceFactory.json"
+			"schemaFile":"dss/KingBaseDataSourceFactory.json",
+			"schemaFullFile":"full/dss/KingBaseDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -296,7 +332,8 @@
 			"displayName":"MariaDB",
 			"endType":"mariaDB",
 			"endTypeDesc":"mariaDB",
-			"schemaFile":"dss/MariaDBDataSourceFactory.json"
+			"schemaFile":"dss/MariaDBDataSourceFactory.json",
+			"schemaFullFile":"full/dss/MariaDBDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -304,7 +341,8 @@
 			"displayName":"MongoDB",
 			"endType":"mongoDB",
 			"endTypeDesc":"mongoDB",
-			"schemaFile":"dss/MangoDBDataSourceFactory.json"
+			"schemaFile":"dss/MangoDBDataSourceFactory.json",
+			"schemaFullFile":"full/dss/MangoDBDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -312,7 +350,8 @@
 			"displayName":"MySQL-V5",
 			"endType":"mysql",
 			"endTypeDesc":"mysql",
-			"schemaFile":"dss/MySQLV5DataSourceFactory.json"
+			"schemaFile":"dss/MySQLV5DataSourceFactory.json",
+			"schemaFullFile":"full/dss/MySQLV5DataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -320,7 +359,8 @@
 			"displayName":"MySQL-V8",
 			"endType":"mysql",
 			"endTypeDesc":"mysql",
-			"schemaFile":"dss/MySQLV8DataSourceFactory.json"
+			"schemaFile":"dss/MySQLV8DataSourceFactory.json",
+			"schemaFullFile":"full/dss/MySQLV8DataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -328,7 +368,8 @@
 			"displayName":"Oracle",
 			"endType":"oracle",
 			"endTypeDesc":"oracle",
-			"schemaFile":"dss/OracleDataSourceFactory.json"
+			"schemaFile":"dss/OracleDataSourceFactory.json",
+			"schemaFullFile":"full/dss/OracleDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -336,7 +377,8 @@
 			"displayName":"PostgreSQL",
 			"endType":"pg",
 			"endTypeDesc":"pg",
-			"schemaFile":"dss/PGDataSourceFactory.json"
+			"schemaFile":"dss/PGDataSourceFactory.json",
+			"schemaFullFile":"full/dss/PGDataSourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -344,7 +386,8 @@
 			"displayName":"SqlServer-2008",
 			"endType":"sqlServer",
 			"endTypeDesc":"sqlServer",
-			"schemaFile":"dss/SqlServer2008DatasourceFactory.json"
+			"schemaFile":"dss/SqlServer2008DatasourceFactory.json",
+			"schemaFullFile":"full/dss/SqlServer2008DatasourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -352,7 +395,8 @@
 			"displayName":"SqlServer-2019",
 			"endType":"sqlServer",
 			"endTypeDesc":"sqlServer",
-			"schemaFile":"dss/SqlServer2019DatasourceFactory.json"
+			"schemaFile":"dss/SqlServer2019DatasourceFactory.json",
+			"schemaFullFile":"full/dss/SqlServer2019DatasourceFactory.json"
 		},
 		{
 			"role":"ds",
@@ -360,7 +404,8 @@
 			"displayName":"StarRocks",
 			"endType":"starRocks",
 			"endTypeDesc":"starRocks",
-			"schemaFile":"dss/StarRocksSourceFactory.json"
+			"schemaFile":"dss/StarRocksSourceFactory.json",
+			"schemaFullFile":"full/dss/StarRocksSourceFactory.json"
 		},
 		{
 			"role":"fs",
@@ -368,7 +413,8 @@
 			"displayName":"Aliyun-Jindo-HDFS",
 			"endType":"hdfs",
 			"endTypeDesc":"hdfs",
-			"schemaFile":"fss/AliayunJindoFSFactory.json"
+			"schemaFile":"fss/AliayunJindoFSFactory.json",
+			"schemaFullFile":"full/fss/AliayunJindoFSFactory.json"
 		},
 		{
 			"role":"fs",
@@ -376,7 +422,8 @@
 			"displayName":"AmazonS3",
 			"endType":"s3",
 			"endTypeDesc":"s3",
-			"schemaFile":"fss/AmazonS3FileSystemFactory.json"
+			"schemaFile":"fss/AmazonS3FileSystemFactory.json",
+			"schemaFullFile":"full/fss/AmazonS3FileSystemFactory.json"
 		},
 		{
 			"role":"fs",
@@ -384,13 +431,15 @@
 			"displayName":"HDFS",
 			"endType":"hdfs",
 			"endTypeDesc":"hdfs",
-			"schemaFile":"fss/HdfsFileSystemFactory.json"
+			"schemaFile":"fss/HdfsFileSystemFactory.json",
+			"schemaFullFile":"full/fss/HdfsFileSystemFactory.json"
 		},
 		{
 			"role":"common",
 			"impl":"com.qlangtech.tis.plugin.datax.transformer.RecordTransformerRules",
 			"displayName":"RecordTransformerRules",
-			"schemaFile":"commons/RecordTransformerRules.json"
+			"schemaFile":"commons/RecordTransformerRules.json",
+			"schemaFullFile":"full/commons/RecordTransformerRules.json"
 		}
 	]
 }

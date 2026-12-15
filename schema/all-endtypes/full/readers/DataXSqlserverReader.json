@@ -1,0 +1,54 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.DataXSqlserverReader",
+	"displayName":"SqlServer",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.DataXSqlserverReader",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"template":{
+							"default":"com.qlangtech.tis.plugin.datax.DataXSqlserverReader.getDftTemplate()",
+							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.DataXSqlserverReader.getDftTemplate()\"",
+							"type":"string"
+						},
+						"fetchSize":{
+							"default":2000,
+							"description":"该配置项定义了插件和数据库服务器端每次批量数据获取条数，该值决定了DataX和服务器端的网络交互次数，能够较大的提升数据抽取性能。\n `default`:2000",
+							"type":"integer"
+						},
+						"dbName":{
+							"description":"\n需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n1. SqlServer-2019:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.sqlserver.SqlServer2019DatasourceFactory\n2. SqlServer-2008:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.sqlserver.SqlServer2008DatasourceFactory",
+							"type":"string"
+						},
+						"splitPk":{
+							"default":false,
+							"description":"SqlServerReader进行数据抽取时，如果指定splitPk，表示用户希望使用splitPk代表的字段进行数据分片，DataX因此会启动并发任务进行数据同步，这样可以大大提供数据同步的效能。\n\n推荐splitPk用户使用表主键，因为表主键通常情况下比较均匀，因此切分出来的分片也不容易出现数据热点。\n\n目前splitPk仅支持整形型数据切分，不支持浮点、字符串、日期等其他类型。如果用户指定其他非支持类型，SqlServerReader将报错！\n\nsplitPk设置为空，底层将视作用户不允许对单表进行切分，因此使用单通道进行抽取。\n `default`:false",
+							"type":"boolean"
+						}
+					},
+					"required":[
+						"template",
+						"fetchSize",
+						"dbName"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"SqlServer",
+		"strict":true
+	},
+	"fieldsDescText":""
+}

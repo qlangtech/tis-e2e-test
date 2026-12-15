@@ -136,8 +136,9 @@ public class CaseGenMain {
         System.out.println("\n==== generate cases for pair [" + pairId + "] "
                 + src.getString("endType") + " -> " + dst.getString("endType") + " ====");
 
-        // schema 子集：该 pair 的 reader + writer + ds + common
-        JSONObject subset = buildSubset(index, src, dst);
+        // schema 子集：lean（喂 LLM prompt）+ full（供 CaseValidator 强校验，含被 lean 过滤字段）
+        JSONObject subset = buildSubset(index, src, dst, "schemaFile");
+        JSONObject fullSubset = buildSubset(index, src, dst, "schemaFullFile");
         String subsetHash = md5(JsonUtil.toString(subset, false));
 
         Path pairDir = RootPaths.resolve(CASES_DIR).resolve(pairId);
@@ -148,7 +149,10 @@ public class CaseGenMain {
         String generatedBy = null;
         if (llm.isPresent()) {
             try {
-                cases = generateWithLlm(llm.get(), pair, src, dst, subset);
+                List<JSONObject> llmCases = generateWithLlm(llm.get(), pair, src, dst, subset);
+                // 生成产物确定性门禁：违规 → 降级 builtin（ violations 随 WARN 留痕）
+                validateAll(llmCases, fullSubset, src, dst, true);
+                cases = llmCases;
                 generatedBy = llm.get().tag();
                 System.out.println("llm generated cases: " + cases.size());
             } catch (Exception e) {
@@ -160,6 +164,8 @@ public class CaseGenMain {
         }
         if (cases == null) {
             TemplateResult tr = builtinTemplate(pair, src, dst);
+            // 模板是我们自己的代码，违规 = 工程 bug，fail-loud 而不是静默降级
+            validateAll(tr.cases, fullSubset, src, dst, false);
             cases = tr.cases;
             generatedBy = tr.generatedBy;
         }
@@ -188,7 +194,8 @@ public class CaseGenMain {
         writePromptArchive(pair, src, dst, subset, pairDir.resolve("prompt.md"));
     }
 
-    private static JSONObject buildSubset(JSONObject index, JSONObject src, JSONObject dst) throws IOException {
+    private static JSONObject buildSubset(JSONObject index, JSONObject src, JSONObject dst,
+                                          String fileKey) throws IOException {
         Set<String> impls = new LinkedHashSet<>();
         addIfNotNull(impls, src.getString("readerImpl"));
         addIfNotNull(impls, dst.getString("writerImpl"));
@@ -210,7 +217,7 @@ public class CaseGenMain {
                 System.err.println("WARN impl not in schema index (re-run SchemaCollectorMain): " + impl);
                 continue;
             }
-            Path schemaFile = RootPaths.resolve(SCHEMA_DIR).resolve(record.get().getString("schemaFile"));
+            Path schemaFile = RootPaths.resolve(SCHEMA_DIR).resolve(record.get().getString(fileKey));
             subset.put(impl, JSON.parseObject(
                     FileUtils.readFileToString(schemaFile.toFile(), StandardCharsets.UTF_8)));
         }
@@ -262,20 +269,30 @@ public class CaseGenMain {
         }
         List<JSONObject> cases = new ArrayList<>();
         for (int i = 0; i < arr.size(); i++) {
-            JSONObject c = arr.getJSONObject(i);
-            validateCase(c);
-            cases.add(c);
+            cases.add(arr.getJSONObject(i));
         }
         return cases;
     }
 
-    private static void validateCase(JSONObject c) {
-        if (c == null || c.getJSONObject("meta") == null
-                || c.getJSONObject("meta").getString("id") == null) {
-            throw new IllegalStateException("llm case missing meta.id");
+    /**
+     * 逐 case 过 {@link CaseValidator} 确定性门禁。
+     *
+     * @param degradeOnViolation true: 违规抛 IllegalStateException（LLM 路径 → 调用方降级 builtin）
+     *                           false: 模板路径，违规即工程 bug，直接 fail-loud
+     */
+    private static void validateAll(List<JSONObject> cases, JSONObject fullSubset,
+                                    JSONObject src, JSONObject dst, boolean degradeOnViolation) {
+        List<String> violations = new ArrayList<>();
+        for (JSONObject c : cases) {
+            violations.addAll(CaseValidator.validate(c, fullSubset, src, dst));
         }
-        if (c.getJSONArray("steps") == null || c.getJSONArray("steps").isEmpty()) {
-            throw new IllegalStateException("llm case missing steps: " + c.getJSONObject("meta").getString("id"));
+        if (!violations.isEmpty()) {
+            String msg = "case schema violations (" + violations.size() + "):\n  "
+                    + String.join("\n  ", violations);
+            if (degradeOnViolation) {
+                throw new IllegalStateException(msg);
+            }
+            throw new IllegalStateException("builtin template bug — " + msg);
         }
     }
 

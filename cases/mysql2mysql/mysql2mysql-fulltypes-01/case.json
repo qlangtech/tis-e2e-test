@@ -66,7 +66,6 @@
 			"plugin":{
 				"impl":"com.qlangtech.tis.plugin.datax.DataxMySQLReader",
 				"fields":{
-					"fetchSize":2000,
 					"dbName":"order2"
 				}
 			}

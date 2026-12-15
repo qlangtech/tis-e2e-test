@@ -70,6 +70,7 @@ results/<runId>/     ←  E2eRunnerMain 确定性回放 case.json（运行期零
 7. **凭据不落盘**：密码一律走 passwordRef 环境变量引用。
 8. **结构化输出用 TISJsonSchema.Builder**：CaseGenMain 构建 LLM prompt 时，case 结构约束用 `TISJsonSchema.Builder` 生成 JSON Schema（而非手写字符串拼接），保证类型安全、可维护、LLM 输出质量。详见 `docs/schema-builder-migration.md`。
 9. **pipeline 禁止 endType 特判**：builtin 模板选择走 `CaseTemplates` 注册表（查 endpoints.json 的 `caseTemplate` 声明），基线 case 清单由源端 `fixture.baselines` 数据声明（SQL 留在 preconditions/ 文件，JSON 只存路径指针）。模板内做结构化适用性校验（缺 readerImpl/baselines 等抛异常降级 incomplete），绝不按 endType 名称分支——新增端类型 = 注册模板 + 数据声明，不改 pipeline。
+10. **case 落盘前过 CaseValidator 门禁**：双份 schema——lean（`schema/all-endtypes/`，喂 LLM prompt）+ full（`schema/all-endtypes-full/`，供校验，未经 lean 过滤）。校验规则：fields key 不在 full schema → 违规（幻觉字段，省略即走平台默认）；type/enum 不符 → 违规。"合法覆盖默认值"（如 `writeMode: "Insert"`，平台默认 replace）是真实场景，被 lean 过滤字段上的类型错误只有 full schema 能拦。模板路径违规 = 工程 bug fail-loud；LLM 路径违规 → 降级 builtin。模板只输出决策字段。
 
 ## 环境前提
 

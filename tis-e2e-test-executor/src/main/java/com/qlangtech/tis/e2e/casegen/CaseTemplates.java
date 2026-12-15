@@ -200,7 +200,7 @@ public final class CaseTemplates {
             JSONObject readerPlugin = new JSONObject(true);
             readerPlugin.put("impl", src.getString("readerImpl"));
             JSONObject rf = new JSONObject(true);
-            rf.put("fetchSize", 2000);
+            // 只输出决策字段：fetchSize 等 required+default 字段由 UI 表单预填默认值（lean schema 亦不含）
             rf.put("dbName", srcDs);
             readerPlugin.put("fields", rf);
             step3.put("plugin", readerPlugin);

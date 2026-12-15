@@ -1,0 +1,151 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter",
+	"displayName":"Elasticsearch",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"template":{
+							"default":"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter.getDftTemplate()",
+							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.DataXElasticsearchWriter.getDftTemplate()\"",
+							"type":"string"
+						},
+						"settings":{
+							"default":"{\"index\" :{\"number_of_shards\": 1, \"number_of_replicas\": 0}}",
+							"description":" \n 创建index时候的settings, 与elasticsearch官方相同，详细配置请参考：[index-modules-settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-settings)\n `default`:\"{\\\"index\\\" :{\\\"number_of_shards\\\": 1, \\\"number_of_replicas\\\": 0}}\"",
+							"type":"string"
+						},
+						"index":{
+							"pattern":"(^_([a-zA-Z0-9]_?)*$)|(^[a-zA-Z0-9](_?[a-zA-Z0-9])*_?$)",
+							"description":"Elasticsearch中的index名\n `default`:null",
+							"type":"string"
+						},
+						"aliasMode":{
+							"default":"append",
+							"description":"数据导入完成后增加别名的模式，append(增加模式), exclusive(只留这一个)\n `default`:\"append\" 枚举说明：1.\"exclusive\": Exclusive,2.\"append\": Append",
+							"type":"string",
+							"enum":[
+								"exclusive",
+								"append"
+							]
+						},
+						"splitter":{
+							"default":",",
+							"description":"如果插入数据是array，就使用指定分隔符\n `default`:\",\"",
+							"type":"string"
+						},
+						"timeout":{
+							"default":600000,
+							"description":"客户端超时时间\n `default`:600000",
+							"type":"integer"
+						},
+						"multiThread":{
+							"default":true,
+							"description":"http请求，是否有多线程\n `default`:true 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"endpoint":{
+							"description":"ElasticSearch的连接地址\n需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n1. elasticToken:hetero=params-cfg,impl=com.qlangtech.tis.plugin.datax.elastic.ElasticEndpoint",
+							"type":"string"
+						},
+						"cleanup":{
+							"default":false,
+							"description":"是否删除原表\n `default`:false 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"discovery":{
+							"default":false,
+							"description":"启用节点发现将(轮询)并定期更新客户机中的服务器列表\n `default`:false 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"trySize":{
+							"default":1,
+							"description":"失败后重试的次数\n `default`:1",
+							"type":"integer"
+						},
+						"alias":{
+							"pattern":"(^_([a-zA-Z0-9]_?)*$)|(^[a-zA-Z0-9](_?[a-zA-Z0-9])*_?$)",
+							"description":"数据导入完成后写入别名",
+							"type":"string"
+						},
+						"ignoreParseError":{
+							"default":true,
+							"description":"忽略解析数据格式错误，继续写入\n `default`:true 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"dynamic":{
+							"default":false,
+							"description":"不使用datax的mappings，使用es自己的自动mappings\n `default`:false 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"batchSize":{
+							"default":1000,
+							"description":"每次批量数据的条数\n `default`:1000",
+							"type":"integer"
+						},
+						"compression":{
+							"default":true,
+							"description":"http请求，开启压缩\n `default`:true 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"ignoreWriteError":{
+							"default":false,
+							"description":"忽略写入错误，不重试，继续写入\n `default`:false 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						}
+					},
+					"required":[
+						"template",
+						"endpoint",
+						"index"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"Elasticsearch",
+		"strict":true
+	},
+	"fieldsDescText":""
+}

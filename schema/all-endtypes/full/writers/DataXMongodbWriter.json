@@ -1,0 +1,43 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.DataXMongodbWriter",
+	"displayName":"MongoDB",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.DataXMongodbWriter",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"template":{
+							"default":"com.qlangtech.tis.plugin.datax.DataXMongodbWriter.getDftTemplate()",
+							"description":"无特殊情况请不要修改模版内容，避免不必要的错误\n `default`:\"com.qlangtech.tis.plugin.datax.DataXMongodbWriter.getDftTemplate()\"",
+							"type":"string"
+						},
+						"dbName":{
+							"description":"\n需要让用户先创建插件实例，以新建实例的主键值作为属性的输入值。实例可选类型如下:\n1. MongoDB:hetero=datasource,impl=com.qlangtech.tis.plugin.ds.mangodb.MangoDBDataSourceFactory",
+							"type":"string"
+						}
+					},
+					"required":[
+						"template",
+						"dbName"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"MongoDB",
+		"strict":true
+	},
+	"fieldsDescText":""
+}
