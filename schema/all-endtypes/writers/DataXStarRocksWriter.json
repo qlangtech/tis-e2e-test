@@ -124,13 +124,11 @@
 						},
 						"batchSize":{
 							"default":104857600,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\n- 描述：单次StreamLoad导入的最大字节数。\n- 必选：否\n- 默认值：104857600 (100M)\n\n * 描述：一次性批量提交的记录数大小，该值可以极大减少DataX与Mysql的网络交互次数，并提升整体吞吐量。但是该值设置过大可能会造成DataX运行进程OOM情况。\n `default`:104857600",
 							"type":"integer"
 						},
 						"maxBatchRows":{
 							"default":10000,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\n- 描述：单次StreamLoad导入的最大行数\n- 必选：否\n- 默认值：10000 (1W)\n `default`:10000",
 							"type":"integer"
 						},

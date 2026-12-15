@@ -32,7 +32,6 @@
 						},
 						"port":{
 							"default":3306,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\n `default`:3306",
 							"type":"integer"
 						},

@@ -22,7 +22,6 @@
 						},
 						"port":{
 							"default":8123,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\n `default`:8123",
 							"type":"integer"
 						},

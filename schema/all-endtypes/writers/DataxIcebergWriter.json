@@ -17,7 +17,6 @@
 					"properties":{
 						"targetFileSizeBytes":{
 							"default":536870912,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\n目标文件大小，默认 512MB。常用 64MB ～ 256MB。\n\n `default`:536870912",
 							"type":"integer"
 						},
@@ -34,13 +33,11 @@
 									"properties":{
 										"snapshotRetainCount":{
 											"default":10,
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"\n至少保留的最近快照数量，默认 10。\n\n `default`:10",
 											"type":"integer"
 										},
 										"expireOlderThanDays":{
 											"default":7,
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"\n早于该天数的快照会被清理，默认 7 天；设为 0 表示不清理。\n `default`:7",
 											"type":"integer"
 										},
@@ -185,7 +182,6 @@
 										},
 										"vectorizedBatchSize":{
 											"default":1024,
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"\n向量化读写的批行数，下发为 `write.orc.vectorized.batch-size`（属性名为 `write.orc.vectorized.batch-size`）。默认 1024。\n `default`:1024",
 											"type":"integer"
 										},
@@ -216,7 +212,6 @@
 									"properties":{
 										"pageRowLimit":{
 											"default":20000,
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"\n单个数据页的行数上限，下发为 `write.parquet.page-row-limit`。与 `pageSize` 共同决定页的切分点，取两者先到达的条件。默认 20000。\n `default`:20000",
 											"type":"integer"
 										},
@@ -271,7 +266,6 @@
 											"type":"integer"
 										},
 										"compressionLevel":{
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"\n压缩级别，下发为 `write.parquet.compression-level`。\n\n只对 GZIP / ZSTD 编码生效，其他编码会忽略该值。留空则使用编码自身的默认级别。,例子:例如: 3",
 											"type":"integer"
 										},
@@ -308,7 +302,6 @@
 											]
 										},
 										"compressionLevel":{
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"\n压缩级别，下发为 `write.avro.compression-level`。\n\n只对 GZIP / ZSTD 编码生效，其他编码会忽略该值。留空则使用编码自身的默认级别（GZIP 为 9，ZSTD 为 1）。,例子:例如: 5",
 											"type":"integer"
 										},

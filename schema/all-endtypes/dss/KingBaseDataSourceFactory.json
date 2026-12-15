@@ -38,7 +38,6 @@
 									"properties":{
 										"loadRate":{
 											"default":0,
-											"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 											"description":"主机读负载率，备机之间轮询平分，取值范围0-100,例如0表示读语句全部分发备机，100表示读语句全部发送主机\n `default`:0",
 											"type":"integer"
 										},
@@ -77,7 +76,6 @@
 						},
 						"port":{
 							"default":4321,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\n `default`:4321",
 							"type":"integer"
 						},

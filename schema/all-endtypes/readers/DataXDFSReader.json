@@ -199,7 +199,6 @@
 													"properties":{
 														"maxInspectLine":{
 															"default":20000,
-															"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 															"description":"会遍历该项设定设定值，指定的行数，以判断列类型\n `default`:20000",
 															"type":"integer"
 														},
@@ -294,7 +293,6 @@
 													"properties":{
 														"maxInspectLine":{
 															"default":20000,
-															"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 															"description":"会遍历该项设定设定值，指定的行数，以判断列类型\n `default`:20000",
 															"type":"integer"
 														},

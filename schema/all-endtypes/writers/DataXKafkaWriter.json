@@ -21,13 +21,11 @@
 						},
 						"maxRequestSize":{
 							"default":1048576,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"The maximum size of a request in bytes.\n `default`:1048576",
 							"type":"integer"
 						},
 						"maxInFlightRequestsPerConnection":{
 							"default":5,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"The maximum number of unacknowledged requests the client will send on a single connection before blocking. Can be greater than 1, and the maximum value supported with idempotency is 5.\n `default`:5",
 							"type":"integer"
 						},
@@ -55,7 +53,6 @@
 						},
 						"receiveBufferBytes":{
 							"default":32768,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"The size of the TCP receive buffer (SO_RCVBUF) to use when reading data. If the value is -1, the OS default will be used.\n `default`:32768",
 							"type":"integer"
 						},
@@ -75,7 +72,6 @@
 						},
 						"deliveryTimeoutMs":{
 							"default":120000,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"An upper bound on the time to report success or failure after a call to 'send()' returns.\n `default`:120000",
 							"type":"integer"
 						},
@@ -86,7 +82,6 @@
 						},
 						"retries":{
 							"default":100,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"Setting a value greater than zero will cause the client to resend any record whose send fails with a potentially transient error.\n `default`:100",
 							"type":"integer"
 						},
@@ -175,7 +170,6 @@
 						},
 						"requestTimeoutMs":{
 							"default":30000,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"The configuration controls the maximum amount of time the client will wait for the response of a request. If the response is not received before the timeout elapses the client will resend the request if necessary or fail the request if retries are exhausted.\n `default`:30000",
 							"type":"integer"
 						},
@@ -198,7 +192,6 @@
 						},
 						"batchSize":{
 							"default":16384,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"\nThe producer will attempt to batch records together into fewer requests whenever multiple records are being sent to the same partition.\n\n控制发送者在发布到kafka之前等待批处理的字节数。满足batch.size和ling.ms之一，producer便开始发送消息\n `default`:16384",
 							"type":"integer"
 						},
@@ -213,7 +206,6 @@
 						},
 						"sendBufferBytes":{
 							"default":131072,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"The size of the TCP send buffer (SO_SNDBUF) to use when sending data. If the value is -1, the OS default will be used.\n `default`:131072",
 							"type":"integer"
 						},

@@ -102,7 +102,6 @@
 						},
 						"connectionTimeoutSeconds":{
 							"default":15,
-							"pattern":"-?[1-9]{1}[\\d]{0,}|0",
 							"description":"连接S3/MinIO服务的超时时间（秒），默认15秒。超时后会抛出连接失败异常\n `default`:15",
 							"type":"integer"
 						},
