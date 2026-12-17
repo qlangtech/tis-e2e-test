@@ -1,0 +1,43 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyConstantValUDF",
+	"displayName":"Copy Constant",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyConstantValUDF",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"from":{
+							"pattern":"^$|.*\\S.*",
+							"description":"用户设置常量内容，数据同步阶段会直接将该常量值同步到目标列中",
+							"type":"string"
+						},
+						"to":{
+							"description":"设置拷贝到的列，有两种执行模式：\n1. 可以新添加一列: 可以选择 `Virtual Column`，设置新列的名称，并且为新列设置`类型`\n2. 替换原有记录的值: 可以选择 `Target Column`，从下拉列表中选择原有记录中的某一列作为替换目标",
+							"type":"array"
+						}
+					},
+					"required":[
+						"from",
+						"to"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"Copy Constant",
+		"strict":true
+	},
+	"fieldsDescText":""
+}

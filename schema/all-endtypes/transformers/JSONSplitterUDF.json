@@ -1,0 +1,47 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.JSONSplitterUDF",
+	"displayName":"JSON Splitter",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.transformer.impl.JSONSplitterUDF",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"prefix":{
+							"pattern":"[A-Z\\da-z_\\-]+",
+							"description":"设置新拆分目标列的前缀，达到方便用户识别和避免与原有记录的列重复的目的,例子:json_",
+							"type":"string"
+						},
+						"from":{
+							"description":"从下拉列表中选择记录中的某一列，作为需要转换的值来源",
+							"type":"string"
+						},
+						"to":{
+							"description":"设置json数据结构中的列名及数据类型",
+							"type":"array"
+						}
+					},
+					"required":[
+						"from",
+						"to"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"JSON Splitter",
+		"strict":true
+	},
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.from` : 从下拉列表中选择记录中的某一列，作为需要转换的值来源\n3. `vals.prefix` : 设置新拆分目标列的前缀，达到方便用户识别和避免与原有记录的列重复的目的,例子:json_\n4. `vals.to` : 设置json数据结构中的列名及数据类型"
+}

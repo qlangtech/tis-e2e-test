@@ -1,234 +1,234 @@
 [
-  {
-    "id": "mysql2mysql",
-    "source": "mysql",
-    "target": "mysql",
-    "enabled": true,
-    "draftedBy": "seed",
-    "rationale": "当前唯一可达环境（192.168.28.200 mysql5.7 源/目标），参考 pair"
-  },
-  {
-    "id": "mysql2aliyunOdps",
-    "source": "mysql",
-    "target": "aliyunOdps",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> aliyunOdps 目标端"
-  },
-  {
-    "id": "mysql2clickhouse",
-    "source": "mysql",
-    "target": "clickhouse",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> clickhouse 目标端"
-  },
-  {
-    "id": "mysql2daMeng",
-    "source": "mysql",
-    "target": "daMeng",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> daMeng 目标端"
-  },
-  {
-    "id": "daMeng2mysql",
-    "source": "daMeng",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "daMeng 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2doris",
-    "source": "mysql",
-    "target": "doris",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> doris 目标端"
-  },
-  {
-    "id": "doris2mysql",
-    "source": "doris",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "doris 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2es",
-    "source": "mysql",
-    "target": "es",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> es 目标端"
-  },
-  {
-    "id": "mysql2hms",
-    "source": "mysql",
-    "target": "hms",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> hms 目标端"
-  },
-  {
-    "id": "mysql2iceberg",
-    "source": "mysql",
-    "target": "iceberg",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> iceberg 目标端"
-  },
-  {
-    "id": "mysql2kafka",
-    "source": "mysql",
-    "target": "kafka",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> kafka 目标端"
-  },
-  {
-    "id": "kafka2mysql",
-    "source": "kafka",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "kafka 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2kingbase",
-    "source": "mysql",
-    "target": "kingbase",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> kingbase 目标端"
-  },
-  {
-    "id": "kingbase2mysql",
-    "source": "kingbase",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "kingbase 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2mariaDB",
-    "source": "mysql",
-    "target": "mariaDB",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> mariaDB 目标端"
-  },
-  {
-    "id": "mariaDB2mysql",
-    "source": "mariaDB",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "mariaDB 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2mongoDB",
-    "source": "mysql",
-    "target": "mongoDB",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> mongoDB 目标端"
-  },
-  {
-    "id": "mongoDB2mysql",
-    "source": "mongoDB",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "mongoDB 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2oracle",
-    "source": "mysql",
-    "target": "oracle",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> oracle 目标端"
-  },
-  {
-    "id": "oracle2mysql",
-    "source": "oracle",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "oracle 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2paimon",
-    "source": "mysql",
-    "target": "paimon",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> paimon 目标端"
-  },
-  {
-    "id": "mysql2pg",
-    "source": "mysql",
-    "target": "pg",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> pg 目标端"
-  },
-  {
-    "id": "pg2mysql",
-    "source": "pg",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "pg 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2spark",
-    "source": "mysql",
-    "target": "spark",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> spark 目标端"
-  },
-  {
-    "id": "mysql2sqlServer",
-    "source": "mysql",
-    "target": "sqlServer",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> sqlServer 目标端"
-  },
-  {
-    "id": "sqlServer2mysql",
-    "source": "sqlServer",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "sqlServer 源端 -> hub 目标端"
-  },
-  {
-    "id": "mysql2starRocks",
-    "source": "mysql",
-    "target": "starRocks",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> starRocks 目标端"
-  },
-  {
-    "id": "mysql2t-dfs",
-    "source": "mysql",
-    "target": "t-dfs",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "hub 源端 -> t-dfs 目标端"
-  },
-  {
-    "id": "t-dfs2mysql",
-    "source": "t-dfs",
-    "target": "mysql",
-    "enabled": false,
-    "draftedBy": "seed",
-    "rationale": "t-dfs 源端 -> hub 目标端"
-  }
+	{
+		"draftedBy":"seed",
+		"id":"mysql2mysql",
+		"source":"mysql",
+		"rationale":"当前唯一可达环境（192.168.28.200 mysql5.7 源/目标），参考 pair",
+		"enabled":true,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2aliyunOdps",
+		"source":"mysql",
+		"rationale":"hub 源端 -> aliyunOdps 目标端",
+		"enabled":false,
+		"target":"aliyunOdps"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2clickhouse",
+		"source":"mysql",
+		"rationale":"hub 源端 -> clickhouse 目标端",
+		"enabled":false,
+		"target":"clickhouse"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2daMeng",
+		"source":"mysql",
+		"rationale":"hub 源端 -> daMeng 目标端",
+		"enabled":false,
+		"target":"daMeng"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"daMeng2mysql",
+		"source":"daMeng",
+		"rationale":"daMeng 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2doris",
+		"source":"mysql",
+		"rationale":"hub 源端 -> doris 目标端",
+		"enabled":false,
+		"target":"doris"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"doris2mysql",
+		"source":"doris",
+		"rationale":"doris 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2es",
+		"source":"mysql",
+		"rationale":"hub 源端 -> es 目标端",
+		"enabled":false,
+		"target":"es"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2hms",
+		"source":"mysql",
+		"rationale":"hub 源端 -> hms 目标端",
+		"enabled":false,
+		"target":"hms"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2iceberg",
+		"source":"mysql",
+		"rationale":"hub 源端 -> iceberg 目标端",
+		"enabled":false,
+		"target":"iceberg"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2kafka",
+		"source":"mysql",
+		"rationale":"hub 源端 -> kafka 目标端",
+		"enabled":false,
+		"target":"kafka"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"kafka2mysql",
+		"source":"kafka",
+		"rationale":"kafka 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2kingbase",
+		"source":"mysql",
+		"rationale":"hub 源端 -> kingbase 目标端",
+		"enabled":false,
+		"target":"kingbase"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"kingbase2mysql",
+		"source":"kingbase",
+		"rationale":"kingbase 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2mariaDB",
+		"source":"mysql",
+		"rationale":"hub 源端 -> mariaDB 目标端",
+		"enabled":false,
+		"target":"mariaDB"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mariaDB2mysql",
+		"source":"mariaDB",
+		"rationale":"mariaDB 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2mongoDB",
+		"source":"mysql",
+		"rationale":"hub 源端 -> mongoDB 目标端",
+		"enabled":false,
+		"target":"mongoDB"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mongoDB2mysql",
+		"source":"mongoDB",
+		"rationale":"mongoDB 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2oracle",
+		"source":"mysql",
+		"rationale":"hub 源端 -> oracle 目标端",
+		"enabled":false,
+		"target":"oracle"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"oracle2mysql",
+		"source":"oracle",
+		"rationale":"oracle 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2paimon",
+		"source":"mysql",
+		"rationale":"hub 源端 -> paimon 目标端",
+		"enabled":false,
+		"target":"paimon"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2pg",
+		"source":"mysql",
+		"rationale":"hub 源端 -> pg 目标端",
+		"enabled":false,
+		"target":"pg"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"pg2mysql",
+		"source":"pg",
+		"rationale":"pg 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2spark",
+		"source":"mysql",
+		"rationale":"hub 源端 -> spark 目标端",
+		"enabled":false,
+		"target":"spark"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2sqlServer",
+		"source":"mysql",
+		"rationale":"hub 源端 -> sqlServer 目标端",
+		"enabled":false,
+		"target":"sqlServer"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"sqlServer2mysql",
+		"source":"sqlServer",
+		"rationale":"sqlServer 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2starRocks",
+		"source":"mysql",
+		"rationale":"hub 源端 -> starRocks 目标端",
+		"enabled":false,
+		"target":"starRocks"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"mysql2t-dfs",
+		"source":"mysql",
+		"rationale":"hub 源端 -> t-dfs 目标端",
+		"enabled":false,
+		"target":"t-dfs"
+	},
+	{
+		"draftedBy":"seed",
+		"id":"t-dfs2mysql",
+		"source":"t-dfs",
+		"rationale":"t-dfs 源端 -> hub 目标端",
+		"enabled":false,
+		"target":"mysql"
+	}
 ]

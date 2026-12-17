@@ -21,6 +21,12 @@ package com.qlangtech.tis.e2e.matrix;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 
+import com.alibaba.fastjson.JSON;
+import org.apache.commons.io.FileUtils;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -109,6 +115,92 @@ public class CoverageChecker {
         report.uncoveredTargets.addAll(writerEndTypes);
         report.uncoveredTargets.removeAll(report.targetPipelines.keySet());
         return report;
+    }
+
+    /**
+     * transformer UDF 覆盖统计（初期 WARN 不阻断）：扫 cases/ 下 enabled pair 的 case.json
+     * （transformer.udfs[].impl），与采集索引 transformers 全集比对，打印未覆盖清单。
+     * 随新 pair 启用逐步补齐。
+     */
+    public static void warnUncoveredTransformers(JSONObject index, Path casesRoot) {
+        try {
+            Set<String> allUdfs = implsOfRole(index, "transformer");
+            if (allUdfs.isEmpty()) {
+                return;
+            }
+            Set<String> covered = new LinkedHashSet<>();
+            if (Files.isDirectory(casesRoot)) {
+                try (java.util.stream.Stream<Path> dirs = Files.list(casesRoot)) {
+                    dirs.filter(Files::isDirectory).forEach(pairDir -> {
+                        Path pairCases = pairDir.resolve("index.json");
+                        if (!Files.exists(pairCases)) {
+                            return;
+                        }
+                        try {
+                            JSONArray caseIds = JSON.parseArray(FileUtils.readFileToString(
+                                    pairCases.toFile(), StandardCharsets.UTF_8));
+                            for (int i = 0; i < caseIds.size(); i++) {
+                                Path caseFile = pairDir.resolve(caseIds.getString(i)).resolve("case.json");
+                                if (!Files.exists(caseFile)) {
+                                    continue;
+                                }
+                                JSONObject caseJson = JSON.parseObject(FileUtils.readFileToString(
+                                        caseFile.toFile(), StandardCharsets.UTF_8));
+                                JSONObject transformer = caseJson.getJSONArray("steps") == null ? null
+                                        : findTransformer(caseJson.getJSONArray("steps"));
+                                if (transformer == null || transformer.getBooleanValue("skip")) {
+                                    continue;
+                                }
+                                JSONArray udfs = transformer.getJSONArray("udfs");
+                                if (udfs != null) {
+                                    for (int j = 0; j < udfs.size(); j++) {
+                                        covered.add(udfs.getJSONObject(j).getString("impl"));
+                                    }
+                                }
+                            }
+                        } catch (Exception ignore) {
+                            // 单个 pair 读取失败不影响统计
+                        }
+                    });
+                }
+            }
+            Set<String> uncovered = new TreeSet<>(allUdfs);
+            uncovered.removeAll(covered);
+            if (!uncovered.isEmpty()) {
+                System.out.println("WARN transformer UDFs not covered by any enabled case ("
+                        + uncovered.size() + "/" + allUdfs.size() + "): " + String.join(", ", uncovered)
+                        + " — will be covered as more pairs get enabled");
+            } else {
+                System.out.println("transformer UDF coverage: all " + allUdfs.size() + " covered");
+            }
+        } catch (Exception e) {
+            System.out.println("WARN transformer coverage stat fail: " + e.getMessage());
+        }
+    }
+
+    private static JSONObject findTransformer(JSONArray steps) {
+        for (int i = 0; i < steps.size(); i++) {
+            JSONObject s = steps.getJSONObject(i);
+            if ("step4".equals(s.getString("step"))) {
+                return s.getJSONObject("transformer");
+            }
+        }
+        return null;
+    }
+
+    private static Set<String> implsOfRole(JSONObject index, String role) {
+        Set<String> result = new LinkedHashSet<>();
+        JSONArray impls = index.getJSONArray("impls");
+        if (impls == null) {
+            return result;
+        }
+        for (int i = 0; i < impls.size(); i++) {
+            JSONObject r = impls.getJSONObject(i);
+            if (role.equals(r.getString("role"))) {
+                result.add(r.getString("impl"));
+            }
+        }
+        return result;
     }
 
     /**

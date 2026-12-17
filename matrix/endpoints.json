@@ -213,11 +213,11 @@
 		"fixture":{
 			"baselines":[
 				{
-					"slug":"fulltypes",
+					"insertFile":"preconditions/mysql/full_types_insert.sql",
 					"title":"full_types 全类型字段同步",
+					"slug":"fulltypes",
 					"table":"full_types",
-					"ddlFile":"preconditions/mysql/full_types_ddl.sql",
-					"insertFile":"preconditions/mysql/full_types_insert.sql"
+					"ddlFile":"preconditions/mysql/full_types_ddl.sql"
 				}
 			]
 		},
@@ -226,7 +226,7 @@
 		],
 		"dsImpl":"com.qlangtech.tis.plugin.ds.mysql.MySQLV5DataSourceFactory",
 		"verify":{
-			"passwordRef":"MYSQL_PWD",
+			"passwordRef":"123456",
 			"port":3306,
 			"host":"192.168.28.200",
 			"strategy":"jdbc",

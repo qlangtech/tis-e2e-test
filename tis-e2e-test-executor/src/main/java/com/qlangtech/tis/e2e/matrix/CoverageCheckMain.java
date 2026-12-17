@@ -46,6 +46,8 @@ public class CoverageCheckMain {
         JSONArray pairs = loadArray(RootPaths.resolve("matrix/pairs.json"));
 
         CoverageChecker.Report report = CoverageChecker.fullCheck(index, pairs);
+        // transformer UDF 覆盖统计（初期 WARN 不阻断）
+        CoverageChecker.warnUncoveredTransformers(index, RootPaths.resolve("cases"));
         System.out.println(report.render());
         if (!report.fullyCovered()) {
             System.err.println("coverage gate FAILED: "

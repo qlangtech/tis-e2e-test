@@ -20,7 +20,9 @@ package com.qlangtech.tis.e2e.page;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.WaitForSelectorState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * M4：表单填写引擎。基于 tis-console 动态表单的 data-testid 约定
@@ -30,6 +32,33 @@ import com.microsoft.playwright.options.AriaRole;
  * （等网络静默 + nz-spin 消失 + 300ms），防 valueChangePipe 级联清值。
  */
 public class FormFiller {
+
+    private static final Logger LOG = LoggerFactory.getLogger(FormFiller.class);
+
+    // ---------- 选择器 / 属性常量（tis-console 动态表单 DOM 约定） ----------
+
+    /** body 定位根（scope 为 null 时的默认查找范围） */
+    private static final String SEL_BODY = "body";
+    /** data-testid 选择器前缀 / 行级后缀（tis-console 约定：控件级 key、行级 key_item） */
+    private static final String TESTID_PREFIX = "[data-testid='";
+    private static final String TESTID_SUFFIX = "']";
+    private static final String TESTID_ROW_SUFFIX = "_item']";
+    /** nz-select 选择器区域 */
+    private static final String SEL_SELECT_SELECTOR = ".ant-select-selector";
+    /** nz-select dropdown overlay（渲染在 body 级） */
+    private static final String SEL_SELECT_DROPDOWN_VISIBLE = ".ant-select-dropdown:visible";
+    private static final String SEL_SELECT_OPTION = ".ant-select-item-option";
+    /** nz-select 内部搜索框 */
+    private static final String SEL_SELECT_SEARCH_INPUT = "input.ant-select-selection-search-input";
+    /** nz-switch 选中态 class（ng-zorro 不渲染 aria-checked，状态由 class 表达） */
+    private static final String CLS_SWITCH_CHECKED = "ant-switch-checked";
+    /** nz-radio-group 形态（ENUM flat_single_choice/flow） */
+    private static final String SEL_RADIO_GROUP = "nz-radio-group, .ant-radio-group";
+    /** nz-switch 形态（ENUM bool_mode） */
+    private static final String SEL_SWITCH = "button.ant-switch";
+    /** describable 子插件 impl 选择/切换控件的后缀 */
+    private static final String SUFFIX_PLUGIN_IMPL_SELECT = "_plugin_impl_select";
+    private static final String SUFFIX_PLUGIN_IMPL_SWITCH = "_plugin_impl_switch";
 
     private final Page page;
     private final PlaywrightManager pm;
@@ -43,12 +72,16 @@ public class FormFiller {
 
     /** 字段行（nz-form-item），scope 可为插件 item-block 或 page */
     public Locator fieldRow(String key, Locator scope) {
-        return (scope == null ? page.locator("body") : scope).locator("[data-testid='" + key + "_item']");
+        return rootOf(scope).locator(TESTID_PREFIX + key + TESTID_ROW_SUFFIX);
     }
 
     /** 控件本体 */
     public Locator control(String key, Locator scope) {
-        return (scope == null ? page.locator("body") : scope).locator("[data-testid='" + key + "']");
+        return rootOf(scope).locator(TESTID_PREFIX + key + TESTID_SUFFIX);
+    }
+
+    private Locator rootOf(Locator scope) {
+        return scope == null ? page.locator(SEL_BODY) : scope;
     }
 
     // ---------- 值类型分派 ----------
@@ -58,20 +91,22 @@ public class FormFiller {
      * String 值在 runner 侧无类型标记，靠控件形态自动分派 text / select。
      */
     public boolean isSelect(String key, Locator scope) {
-        return control(key, scope).locator(".ant-select-selector").count() > 0;
+        return control(key, scope).locator(SEL_SELECT_SELECTOR).count() > 0;
     }
 
     public void fillText(String key, String val, Locator scope) {
+        LOG.debug("fill text [{}]={}", key, val);
         Locator ctl = control(key, scope);
-        ctl.waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
+        ctl.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
                 .setTimeout(15000));
         ctl.fill(val);
         pm.settle(page);
     }
 
     public void fillNumber(String key, Number val, Locator scope) {
+        LOG.debug("fill number [{}]={}", key, val);
         Locator ctl = control(key, scope);
-        ctl.waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
+        ctl.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
                 .setTimeout(15000));
         // nz-input-number 内部是 input[type=text]
         ctl.locator("input").fill(String.valueOf(val));
@@ -81,10 +116,13 @@ public class FormFiller {
     }
 
     public void fillBool(String key, boolean val, Locator scope) {
+        LOG.debug("fill bool [{}]={}", key, val);
         Locator ctl = control(key, scope);
-        ctl.waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
+        ctl.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
                 .setTimeout(15000));
-        boolean checked = "true".equals(ctl.getAttribute("aria-checked"));
+        // ng-zorro nz-switch 不渲染 aria-checked，选中态由 class 表达（ant-switch-checked）
+        boolean checked = Boolean.TRUE.equals(ctl.evaluate(
+                "e => e.classList.contains('" + CLS_SWITCH_CHECKED + "')"));
         if (checked != val) {
             ctl.click();
         }
@@ -97,23 +135,35 @@ public class FormFiller {
      * 再点选精确匹配项（子串 filter 会被 "order" 误命中 "order3"）。
      */
     public void selectByLabel(String key, String label, Locator scope) {
+        LOG.debug("select [{}] by label: {}", key, label);
         Locator ctl = control(key, scope);
         openDropdown(key, scope);
         // nz-select 搜索 input 在选择器内部（非 dropdown overlay），输入让本地过滤收窄候选
-        Locator searchInput = ctl.locator("input.ant-select-selection-search-input").first();
+        Locator searchInput = ctl.locator(SEL_SELECT_SEARCH_INPUT).first();
         try {
             searchInput.fill(label, new Locator.FillOptions().setTimeout(3000));
             page.waitForTimeout(800);
         } catch (Exception ignore) {
             // 非 searchable select，退回全量列表滚动查找
         }
-        // 精确文本匹配（1.32.0 FilterOptions 无 setExact，用 get_by_text exact）
-        Locator dropdown = page.locator(".ant-select-dropdown:visible").first();
-        Locator option = dropdown.locator(".ant-select-item-option")
+        // 精确文本匹配（1.32.0 FilterOptions 无 setExact，用 get_by_text exact）；
+        // 次选：枚举选项 label 与 val 可能不同形（如 encode val="utf8" label="UTF-8"），
+        // 精确匹配失败时回退大小写不敏感匹配（getByText 默认大小写不敏感、非 exact）
+        Locator dropdown = page.locator(SEL_SELECT_DROPDOWN_VISIBLE).first();
+        Locator option = dropdown.locator(SEL_SELECT_OPTION)
                 .getByText(label, new Locator.GetByTextOptions().setExact(true))
                 .first();
-        option.waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
-                .setTimeout(10000));
+        try {
+            option.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
+                    .setTimeout(4000));
+        } catch (Exception exactMiss) {
+            LOG.debug("exact label [{}] miss, fallback to case-insensitive match", label);
+            option = dropdown.locator(SEL_SELECT_OPTION)
+                    .getByText(label, new Locator.GetByTextOptions().setExact(false))
+                    .first();
+            option.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
+                    .setTimeout(6000));
+        }
         option.click();
         pm.settle(page);
     }
@@ -125,16 +175,81 @@ public class FormFiller {
         selectByLabel(key, optionLabel, scope);
     }
 
+    /**
+     * nz-radio-group（ENUM 的 flat_single_choice / flow enumMode 渲染形态）：
+     * 控件内 label 文本精确匹配 → 点击对应 radio。
+     */
+    public void selectRadio(String key, String label, Locator scope) {
+        LOG.debug("select radio [{}] by label: {}", key, label);
+        Locator ctl = control(key, scope);
+        ctl.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(15000));
+        Locator radio = ctl.locator("label")
+                .filter(new Locator.FilterOptions().setHasText(label)).first();
+        radio.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(10000));
+        radio.click();
+        pm.settle(page);
+    }
+
+    /** nz-radio-group 形态判定（ENUM flat_single_choice/flow） */
+    public boolean isRadioGroup(String key, Locator scope) {
+        return control(key, scope).locator(SEL_RADIO_GROUP).count() > 0;
+    }
+
+    // ---------- 统一分派入口 ----------
+
+    /**
+     * 按值类型 + 控件形态分派填写（CaseRunner.fillOne 的逻辑下沉，全工程唯一入口）。
+     * <ul>
+     *   <li>Boolean → fillBool（nz-switch，class 判定选中态）；</li>
+     *   <li>Number → fillNumber（nz-input-number 内部 input）；</li>
+     *   <li>String → nz-select（isSelect）→ selectByLabel；nz-radio-group → selectRadio；
+     *       其余（nz-switch 的 bool_mode String 值 "true"/"false" 归一、原生 input/textarea）→ fillText；</li>
+     * </ul>
+     * DATE/DateTime/MULTI_SELECTABLE/codemirror/Color/MULTI_DESCRIBLE 等复杂控件
+     * 当前不支持——命中时抛 IllegalStateException（fail-loud，提示扩展 FormFiller）。
+     */
+    public void fillOne(Object val, String key, Locator scope) {
+        if (val instanceof Boolean) {
+            fillBool(key, (Boolean) val, scope);
+        } else if (val instanceof Number) {
+            fillNumber(key, (Number) val, scope);
+        } else if (val instanceof String) {
+            String s = (String) val;
+            if (isSelect(key, scope)) {
+                // bool_mode 是 nz-switch 不是 nz-select；isSelect 判定 .ant-select-selector 不会命中它
+                selectByLabel(key, s, scope);
+            } else if (isRadioGroup(key, scope)) {
+                selectRadio(key, s, scope);
+            } else if (isSwitch(key, scope)) {
+                fillBool(key, Boolean.parseBoolean(s.trim()), scope);
+            } else {
+                fillText(key, s, scope);
+            }
+        } else {
+            throw new IllegalStateException("unsupported field value type for [" + key + "]: "
+                    + (val == null ? "null" : val.getClass().getName())
+                    + " — if the form control is a complex editor (DATE/DateTime/MULTI_SELECTABLE/"
+                    + "codemirror/Color/MULTI_DESCRIBLE), extend FormFiller");
+        }
+    }
+
+    /** nz-switch 形态判定（ENUM bool_mode） */
+    public boolean isSwitch(String key, Locator scope) {
+        return control(key, scope).locator(SEL_SWITCH).count() > 0;
+    }
+
     private void openDropdown(String key, Locator scope) {
         Locator ctl = control(key, scope);
-        ctl.waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
+        ctl.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
                 .setTimeout(15000));
         // nz-select 选择器区域
-        ctl.locator(".ant-select-selector").click();
+        ctl.locator(SEL_SELECT_SELECTOR).click();
         // dropdown 出现于 body overlay
-        page.locator(".ant-select-dropdown:visible")
+        page.locator(SEL_SELECT_DROPDOWN_VISIBLE)
                 .first()
-                .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
+                .waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)
                         .setTimeout(10000));
     }
 
@@ -146,20 +261,20 @@ public class FormFiller {
      */
     public Locator selectNestedImpl(String key, String implSimpleOrFqcn, Locator scope) {
         // switch 模式（off/on 布尔切换）与 select 模式两种
-        Locator implSwitch = control(key + "_plugin_impl_switch", scope);
+        Locator implSwitch = control(key + SUFFIX_PLUGIN_IMPL_SWITCH, scope);
         if (implSwitch.count() > 0) {
             implSwitch.first().click();
             pm.settle(page);
             return scope;
         }
-        Locator implSelect = control(key + "_plugin_impl_select", scope);
+        Locator implSelect = control(key + SUFFIX_PLUGIN_IMPL_SELECT, scope);
         if (implSelect.count() == 0) {
             // 默认展开已选定 impl，无选择器
             return scope;
         }
         String simpleName = implSimpleOrFqcn.substring(implSimpleOrFqcn.lastIndexOf('.') + 1);
-        openDropdown(key + "_plugin_impl_select", scope);
-        Locator option = page.locator(".ant-select-dropdown:visible .ant-select-item-option")
+        openDropdown(key + SUFFIX_PLUGIN_IMPL_SELECT, scope);
+        Locator option = page.locator(SEL_SELECT_DROPDOWN_VISIBLE + " " + SEL_SELECT_OPTION)
                 .filter(new Locator.FilterOptions().setHasText(simpleName))
                 .first();
         option.click();

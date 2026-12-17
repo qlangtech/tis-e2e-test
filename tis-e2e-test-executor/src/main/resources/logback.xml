@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  e2e runner 日志配置：
+  - 根级别 INFO；com.qlangtech.tis（TIS 运行时，含 InitReactorRunner 刷屏）压到 WARN；
+  - e2e 自身 com.qlangtech.tis.e2e 保持 DEBUG（字段级填充/probe 细节可见）。
+  仅 console appender；需要落盘时再加 file appender。
+-->
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="com.qlangtech.tis" level="WARN"/>
+    <logger name="com.qlangtech.tis.e2e" level="DEBUG"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

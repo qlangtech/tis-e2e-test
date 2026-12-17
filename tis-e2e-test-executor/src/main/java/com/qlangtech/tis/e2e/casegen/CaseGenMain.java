@@ -235,6 +235,32 @@ public class CaseGenMain {
     }
 
     // ---------- LLM 主路径 ----------
+    /** transformer UDF 清单 prompt（从采集索引 transformers role 生成：displayName + impl + 字段 keys） */
+    private static String transformerListPrompt() {
+        try {
+            JSONObject index = loadJson(RootPaths.resolve(SCHEMA_DIR + "/_index.json"), "schema index");
+            StringBuilder sb = new StringBuilder();
+            JSONArray impls = index.getJSONArray("impls");
+            for (int i = 0; i < impls.size(); i++) {
+                JSONObject r = impls.getJSONObject(i);
+                if (!"transformer".equals(r.getString("role"))) {
+                    continue;
+                }
+                JSONObject full = loadJson(RootPaths.resolve(SCHEMA_DIR).resolve(
+                        r.getString("schemaFullFile")), "transformer full schema");
+                JSONObject props = full.getJSONObject("jsonSchema").getJSONObject("schema")
+                        .getJSONObject("properties").getJSONObject("vals").getJSONObject("properties");
+                sb.append("- ").append(r.getString("displayName"))
+                        .append(" (impl: ").append(r.getString("impl")).append("), 字段: ");
+                sb.append(String.join(", ", props.keySet()));
+                sb.append("\n");
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "(transformer 清单加载失败，skip=true 跳过 transformer 配置)";
+        }
+    }
+
 
     private static List<JSONObject> generateWithLlm(LlmFactory.Llm llm, JSONObject pair,
                                                     JSONObject src, JSONObject dst, JSONObject subset) {
@@ -254,7 +280,14 @@ public class CaseGenMain {
                 + "schema 未列出的字段一律使用平台默认值，不要在输出中出现。\n\n"
                 + "## 输出要求\n"
                 + "生成 2~3 个有代表性的 case，覆盖：正常全量基线、字段类型敏感表、并发切分（如 reader 支持 splitPk）。\n"
+                + "每个 case 的 step4.transformer 分配恰好 2 个 transformer 算子（udfs 数组），"
+                + "从下方 Transformer 算子清单中选择，fields 按 UDF 的 jsonSchema 生成"
+                + "（from 选源端已有列，to.name 为虚拟列名，命名规范：源列名+后缀）；"
+                + "不同 case 尽量分配不同的算子组合，以提升算子覆盖面。"
+                + "to 字段声明为对象 {name: 虚拟列名} 即可，类型信息由平台推导。\n"
                 + "严格按照下方 Case Schema 的结构输出。\n\n"
+                + "## Transformer 算子清单（每个 case 选 2 个）\n"
+                + transformerListPrompt() + "\n\n"
                 + "## Case Schema\n```json\n"
                 + JsonUtil.toString(caseSchema.root(), true)
                 + "\n```\n\n"

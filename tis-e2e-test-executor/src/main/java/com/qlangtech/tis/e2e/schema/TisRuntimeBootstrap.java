@@ -24,6 +24,8 @@ import com.qlangtech.tis.util.IPluginContext;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -52,6 +54,8 @@ import java.util.stream.Collectors;
  */
 public class TisRuntimeBootstrap {
 
+    private static final Logger LOG = LoggerFactory.getLogger(TisRuntimeBootstrap.class);
+
     private static volatile boolean bootstrapped = false;
     private static IPluginContext pluginContext;
 
@@ -74,18 +78,27 @@ public class TisRuntimeBootstrap {
             try {
                 stubTpi(tpi);
             } catch (Exception e) {
-                System.err.println("WARN stub tpi fail: " + tpi.getName() + " -> " + e.getMessage());
+                LOG.warn("stub tpi fail: {} -> {}", tpi.getName(), e.getMessage());
             }
         }
-        System.out.println("tpi stub loaded: " + tpis.size() + " files from " + pluginDir);
+        LOG.info("tpi stub loaded: {} files from {}", tpis.size(), pluginDir);
 
-        // descriptor 构造期（如 LLMProvider）需要线程上下文
+        // descriptor 构造期（如 LLMProvider）需要线程上下文；
+        // LLM 等 ParamsConfig 类插件按用户隔离存储（cfg_repo/.../admin/LLM/），
+        // HeteroEnum.LLM.getPluginStore 要求 getLoginUser() 非 null，stub 成 admin
         pluginContext = Mockito.mock(IPluginContext.class,
                 Mockito.withSettings().name("e2eRuntime"));
+        Mockito.when(pluginContext.getLoginUser()).thenAnswer(inv ->
+                new com.qlangtech.tis.manage.common.ILoginUser() {
+                    @Override
+                    public String getName() {
+                        return "admin";
+                    }
+                });
         IPluginContext.setPluginContext(pluginContext);
 
         TIS.get();
-        System.out.println("TIS initialized, plugin dir root: " + TIS.pluginDirRoot);
+        LOG.info("TIS initialized, plugin dir root: {}", TIS.pluginDirRoot);
         bootstrapped = true;
     }
 

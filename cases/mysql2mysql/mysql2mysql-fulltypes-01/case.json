@@ -3,8 +3,8 @@
 		"id":"mysql2mysql-fulltypes-01",
 		"title":"full_types 全类型字段同步",
 		"family":"mysql_mysql_e2e_fulltypes",
-		"pipelineName":"mysql_mysql_e2e_fulltypes",
-		"passwordRef":"MYSQL_PWD",
+		"pipelineName":"mysql_e2e_fulltypes",
+		"passwordRef":"123456",
 		"generatedBy":"builtin-template:mysql-full",
 		"verify":{
 			"strategy":"jdbc",
@@ -12,14 +12,14 @@
 				"host":"192.168.28.200",
 				"port":3306,
 				"user":"root",
-				"passwordRef":"MYSQL_PWD",
+				"passwordRef":"123456",
 				"db":"order2"
 			},
 			"target":{
 				"host":"192.168.28.200",
 				"port":3306,
 				"user":"root",
-				"passwordRef":"MYSQL_PWD",
+				"passwordRef":"123456",
 				"db":"shop"
 			}
 		},
@@ -82,7 +82,31 @@
 				}
 			],
 			"transformer":{
-				"skip":true
+				"skip":false,
+				"udfs":[
+					{
+						"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyValUDF",
+						"displayName":"Copy Field",
+						"fields":{
+							"from":"varchar_c",
+							"to":{
+								"name":"varchar_c_copy"
+							}
+						}
+					},
+					{
+						"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.SubStrUDF",
+						"displayName":"SubStr",
+						"fields":{
+							"from":"varchar_c",
+							"start":1,
+							"length":5,
+							"to":{
+								"name":"varchar_c_substr"
+							}
+						}
+					}
+				]
 			}
 		},
 		{
@@ -125,7 +149,13 @@
 				"datetime",
 				"float"
 			],
-			"dedupTargetRows":true
+			"dedupTargetRows":true,
+			"virtualColumnAsserts":[
+				{
+					"targetCol":"varchar_c_copy",
+					"sourceCol":"varchar_c"
+				}
+			]
 		}
 	]
 }

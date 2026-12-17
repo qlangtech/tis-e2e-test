@@ -17,9 +17,17 @@
  */
 package com.qlangtech.tis.e2e.casegen;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 
+import com.qlangtech.tis.e2e.RootPaths;
+import org.apache.commons.io.FileUtils;
+
+import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,9 +82,78 @@ public final class CaseValidator {
                 checkPluginFields(caseId, stepName, step, src.getString("readerImpl"), fullSubset, violations);
             } else if ("step5".equals(stepName)) {
                 checkPluginFields(caseId, stepName, step, dst.getString("writerImpl"), fullSubset, violations);
+            } else if ("step4".equals(stepName)) {
+                checkTransformer(caseId, step, violations);
             }
         }
         return violations;
+    }
+
+    /**
+     * step4.transformer 门禁：skip=false 时 udfs[].impl 必须在采集的 transformers schema 内
+     * （full/transformers/&lt;Simple&gt;.json），fields key 不在该 UDF schema → 违规（幻觉字段）。
+     */
+    private static void checkTransformer(String caseId, JSONObject step, List<String> violations) {
+        JSONObject transformer = step.getJSONObject("transformer");
+        if (transformer == null || transformer.getBooleanValue("skip")) {
+            return; // skip=true 或未声明 → 无 UDF 校验需求
+        }
+        JSONArray udfs = transformer.getJSONArray("udfs");
+        if (udfs == null || udfs.isEmpty()) {
+            violations.add(caseId + " step4.transformer.skip=false but udfs empty");
+            return;
+        }
+        for (int i = 0; i < udfs.size(); i++) {
+            JSONObject udf = udfs.getJSONObject(i);
+            String impl = udf.getString("impl");
+            String displayName = udf.getString("displayName");
+            String path = caseId + " step4.transformer.udfs[" + i + "]";
+            if (impl == null || displayName == null) {
+                violations.add(path + ": impl/displayName required");
+                continue;
+            }
+            JSONObject schema = loadTransformerFullSchema(impl);
+            if (schema == null) {
+                violations.add(path + ": impl not in collected transformers schema (re-run"
+                        + " SchemaCollectorMain or impl is hallucinated): " + simpleName(impl));
+                continue;
+            }
+            JSONObject fields = udf.getJSONObject("fields");
+            if (fields == null || fields.isEmpty()) {
+                violations.add(path + ": fields empty");
+                continue;
+            }
+            JSONObject props;
+            try {
+                props = schema.getJSONObject("jsonSchema").getJSONObject("schema")
+                        .getJSONObject("properties").getJSONObject("vals").getJSONObject("properties");
+            } catch (Exception e) {
+                System.err.println("WARN skip transformer field validation (unexpected schema shape): " + impl);
+                continue;
+            }
+            for (String key : fields.keySet()) {
+                if (props.getJSONObject(key) == null) {
+                    violations.add(path + ".fields." + key + ": key not in schema of "
+                            + simpleName(impl) + " (hallucinated or misnamed)");
+                }
+            }
+        }
+    }
+
+    /** 加载 full/transformers/&lt;Simple&gt;.json（impl 简名定位） */
+    private static JSONObject loadTransformerFullSchema(String impl) {
+        String simpleName = impl.substring(impl.lastIndexOf('.') + 1);
+        Path schemaFile = RootPaths.resolve(CaseGenMain.SCHEMA_DIR)
+                .resolve("full").resolve("transformers").resolve(simpleName + ".json");
+        if (!Files.exists(schemaFile)) {
+            return null;
+        }
+        try {
+            return JSON.parseObject(FileUtils.readFileToString(schemaFile.toFile(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            System.err.println("WARN load transformer schema fail: " + schemaFile + " -> " + e.getMessage());
+            return null;
+        }
     }
 
     /**

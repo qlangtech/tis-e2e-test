@@ -1,0 +1,57 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.RegexPatternReplace",
+	"displayName":"Regex Replace",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.transformer.impl.RegexPatternReplace",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"pattern":{
+							"description":" 使用正则式匹配目标字段内容，例如，现有数据列为 `yyyy-MM-dd` 格式，用户希望将内容格式变成 `yyyy-MM`，则可以进行如下设置：\n \n  将`模式`内容设置为`^(\\d{4}-\\d{2})-\\d{2}$`，替换内容内容设置为`$1`,例子:^(\\d{4}-\\d{2})-\\d{2}$",
+							"type":"string"
+						},
+						"from":{
+							"description":"从下拉列表中选择记录中的某一列，作为需要转换的值来源",
+							"type":"string"
+						},
+						"throwErrorNotMatch":{
+							"default":false,
+							"description":"如果模式没有匹配，则主动抛出异常终止处理\n `default`:false 枚举说明：1.\"true\": 是,2.\"false\": 否",
+							"type":"boolean",
+							"enum":[
+								true,
+								false
+							]
+						},
+						"replaceContent":{
+							"description":"\n  例如，现有数据列为 `yyyy-MM-dd` 格式，用户希望将内容格式变成 `yyyy-MM`，则可以进行如下设置：\n  \n  将`模式`内容设置为`^(\\d{4}-\\d{2})-\\d{2}$`，替换内容内容设置为`$1`,例子:$1",
+							"type":"string"
+						}
+					},
+					"required":[
+						"pattern",
+						"from",
+						"throwErrorNotMatch",
+						"replaceContent"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"Regex Replace",
+		"strict":true
+	},
+	"fieldsDescText":""
+}

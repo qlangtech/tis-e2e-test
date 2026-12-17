@@ -21,6 +21,8 @@ package com.qlangtech.tis.e2e.page;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.WaitForSelectorState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,7 +35,29 @@ import java.util.regex.Pattern;
  */
 public class BuildHistoryPage {
 
+    private static final Logger LOG = LoggerFactory.getLogger(BuildHistoryPage.class);
+
+    // ---------- 路由 / UI 文案常量 ----------
+
+    private static final String PATH_BUILD_HISTORY = "/x/%s/app_build_history";
+    private static final String BTN_TRIGGER_BUILD = "触发构建";
+    /** confirm 模态确认按钮文案（nzOkText，漏点会静默卡住） */
+    private static final String BTN_CONFIRM_EXEC = "执行";
+    private static final String STATE_SUCCESS = "成功";
+    /** 构建终态（waitBuildResult 返回值 / ui assert 期望值） */
+    public static final String BUILD_STATE_SUCCESS = STATE_SUCCESS;
+    private static final String STATE_FAILED = "失败";
+    private static final String SEL_CONFIRM_BTNS = ".ant-modal-confirm-btns button";
+    private static final String SEL_STATE_TAG = "nz-tag";
+
     private static final Pattern TASK_ID_PATTERN = Pattern.compile("/app_build_history/(\\d+)");
+
+    /** 构建历史页绝对 URL（Page.navigate 只接受绝对 URL；taskId 为 null 时为列表页） */
+    private String buildHistoryUrl(String pipelineName, String taskId) {
+        String path = String.format(PATH_BUILD_HISTORY, pipelineName)
+                + (taskId != null ? "/" + taskId : "");
+        return pm.getBaseUrl() + path;
+    }
 
     private final Page page;
     private final PlaywrightManager pm;
@@ -48,12 +72,13 @@ public class BuildHistoryPage {
      * 触发后停留在列表页，构建记录在列表头部插入（异步轮询，最长等 60s）。
      */
     public String triggerFullBuild(String pipelineName) {
-        page.navigate(pm.getBaseUrl() + "/x/" + pipelineName + "/app_build_history");
+        LOG.info("trigger full build: {}", pipelineName);
+        page.navigate(buildHistoryUrl(pipelineName, null));
         page.waitForLoadState();
 
         // 「触发构建」按钮：构造期 formDisabled=true，须等 getAllDesc 加载完成解锁后再点
         Locator triggerBtn = page.locator("button")
-                .filter(new Locator.FilterOptions().setHasText("触发构建")).first();
+                .filter(new Locator.FilterOptions().setHasText(BTN_TRIGGER_BUILD)).first();
         triggerBtn.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(30000));
         long btnDeadline = System.currentTimeMillis() + 30_000;
         while (!triggerBtn.isEnabled() && System.currentTimeMillis() < btnDeadline) {
@@ -62,27 +87,29 @@ public class BuildHistoryPage {
         triggerBtn.click();
 
         // confirm 模态：文案「是否要触发数据管道执行？」确认按钮文案是「执行」（漏点会静默卡住）
-        Locator confirmBtn = page.locator(".ant-modal-confirm-btns button")
-                .filter(new Locator.FilterOptions().setHasText("执行")).first();
+        Locator confirmBtn = page.locator(SEL_CONFIRM_BTNS)
+                .filter(new Locator.FilterOptions().setHasText(BTN_CONFIRM_EXEC)).first();
         confirmBtn.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
         confirmBtn.click();
 
         // 触发后不跳转：等构建历史列表头部出现新行（a[routerLink] 文本 #<id>），解析 taskId；
         // 列表不自动轮询，等待期间周期性点刷新按钮重拉
-        Locator refreshBtn = page.locator("button[nz-icon]:near(:text('触发构建'))").first();
+        Locator refreshBtn = page.locator("button[nz-icon]:near(:text('" + BTN_TRIGGER_BUILD + "'))").first();
         long deadline = System.currentTimeMillis() + 60_000;
         while (System.currentTimeMillis() < deadline) {
             for (Locator link : page.locator("a:has-text('#')").all()) {
                 String text = link.innerText().trim();
                 Matcher m = Pattern.compile("^#(\\d+)$").matcher(text);
                 if (m.matches()) {
-                    return m.group(1);
+                    String taskId = m.group(1);
+                    LOG.info("build triggered: pipeline={}, taskId={}", pipelineName, taskId);
+                    return taskId;
                 }
             }
             try {
                 refreshBtn.click(new Locator.ClickOptions().setTimeout(2000));
-            } catch (Exception ignore) {
-                // 刷新按钮定位失败就纯等待
+            } catch (Exception e) {
+                LOG.warn("refresh button click fail (pure wait fallback): {}", e.getMessage().split("\n")[0]);
             }
             page.waitForTimeout(3000);
         }
@@ -96,10 +123,11 @@ public class BuildHistoryPage {
      * @return 最终状态文本（"成功" / "失败" / 超时前最后状态）
      */
     public String waitBuildResult(String pipelineName, String taskId, long timeoutMs) {
-        page.navigate(pm.getBaseUrl() + "/x/" + pipelineName + "/app_build_history/" + taskId);
+        LOG.info("wait build result: pipeline={}, taskId={}, timeout={}ms", pipelineName, taskId, timeoutMs);
+        page.navigate(buildHistoryUrl(pipelineName, taskId));
         page.waitForLoadState();
 
-        Locator stateTag = page.locator("nz-tag");
+        Locator stateTag = page.locator(SEL_STATE_TAG);
         long deadline = System.currentTimeMillis() + timeoutMs;
         String lastState = "";
         while (System.currentTimeMillis() < deadline) {
@@ -107,7 +135,8 @@ public class BuildHistoryPage {
                 int count = stateTag.count();
                 for (int i = 0; i < count; i++) {
                     String text = stateTag.nth(i).innerText().trim();
-                    if (text.equals("成功") || text.equals("失败")) {
+                    if (text.equals(STATE_SUCCESS) || text.equals(STATE_FAILED)) {
+                        LOG.info("build finished: pipeline={}, taskId={}, state={}", pipelineName, taskId, text);
                         return text;
                     }
                 }
@@ -121,6 +150,7 @@ public class BuildHistoryPage {
             }
             page.waitForTimeout(5000);
         }
+        LOG.warn("build result wait timeout: pipeline={}, taskId={}, lastState={}", pipelineName, taskId, lastState);
         return lastState.isEmpty() ? "timeout" : lastState;
     }
 }

@@ -1,0 +1,42 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.ConcatUDF",
+	"displayName":"Concat Fields",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.transformer.impl.ConcatUDF",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"from":{
+							"description":"\n从下拉列表中选择记录中的某一列，作为需要转换的值来源。\n\nTIS中某些数据端是支持上下文绑定参数，参数以`$`开头，例如，兼容JDBC接口的数据端类型，TIS提供了`$dbName`,`$tableName`,`$timestamp`等上下文绑定参数，以下是绑定参数说明：\n1. `$dbName` ：源端数据库名称\n2. `$tableName`：源端数据库表名称\n3. `$timestamp`：当前系统运行时间戳，类型为：TIMESTAMP（精确到毫秒，该值依赖于运行所在节点的系统时间，请校对正确）\n\n以上`$dbName`，`$tableName`参数 分别对应当前执行数据同步的`数据库`及`数据表`名称，供用户选择，参与当前Transformer算子中作为入参执行计算。",
+							"type":"array"
+						},
+						"to":{
+							"description":" 设置合并到的列，有两种执行模式：\n 1. 可以新添加一列: 可以选择 `Virtual Column`，设置新列的名称，并且为新列设置`类型`\n 2. 替换原有记录的值: 可以选择 `Target Column`，从下拉列表中选择原有记录中的某一列作为替换目标",
+							"type":"array"
+						}
+					},
+					"required":[
+						"from",
+						"to"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"Concat Fields",
+		"strict":true
+	},
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.from` : \n   \n   从下拉列表中选择记录中的某一列，作为需要转换的值来源。\n   \n   TIS中某些数据端是支持上下文绑定参数，参数以`$`开头，例如，兼容JDBC接口的数据端类型，TIS提供了`$dbName`,`$tableName`,`$timestamp`等上下文绑定参数，以下是绑定参数说明：\n   1. `$dbName` ：源端数据库名称\n   2. `$tableName`：源端数据库表名称\n   3. `$timestamp`：当前系统运行时间戳，类型为：TIMESTAMP（精确到毫秒，该值依赖于运行所在节点的系统时间，请校对正确）\n   \n   以上`$dbName`，`$tableName`参数 分别对应当前执行数据同步的`数据库`及`数据表`名称，供用户选择，参与当前Transformer算子中作为入参执行计算。\n3. `vals.to` : \n    设置合并到的列，有两种执行模式：\n    1. 可以新添加一列: 可以选择 `Virtual Column`，设置新列的名称，并且为新列设置`类型`\n    2. 替换原有记录的值: 可以选择 `Target Column`，从下拉列表中选择原有记录中的某一列作为替换目标"
+}

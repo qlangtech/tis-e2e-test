@@ -48,5 +48,16 @@ CREATE TABLE IF NOT EXISTS full_types (
     multiline_c MULTILINESTRING,
     multipolygon_c MULTIPOLYGON,
     geometrycollection_c GEOMETRYCOLLECTION,
+    -- transformer 虚拟列超集（Copy/SubStr/Concat/Constant/Regex/Masking/JSONSplitter/BigInt/Joiner 带入列）
+    -- 目标端专用：源端无这些列；分配到哪个 UDF 哪列被 writer 写入，未分配列保持 NULL
+    varchar_c_copy VARCHAR(255),
+    varchar_c_substr VARCHAR(255),
+    concat_col VARCHAR(512),
+    const_col VARCHAR(255),
+    varchar_c_replaced VARCHAR(255),
+    varchar_c_masked VARCHAR(255),
+    js_key1 VARCHAR(255),
+    auto_gen_id BIGINT,
+    dim_name VARCHAR(255),
     PRIMARY KEY (id)
 ) DEFAULT CHARSET=utf8;

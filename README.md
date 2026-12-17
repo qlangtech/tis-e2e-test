@@ -55,8 +55,7 @@ tis-e2e-test-parent（本目录 /opt/misc/tis-e2e-test-executor）
 │   │   ├── runner/                      # E2eRunnerMain / CaseRunner / RunEventWriter
 │   │   ├── page/                        # PlaywrightManager / DataxAddPage / FormFiller / BuildHistoryPage
 │   │   ├── verify/                      # JdbcComparator（双端点）/ RowNormalizer
-│   │   ├── model/CaseFile               # case.json 反序列化（v2 meta / v1 兼容回退）
-│   │   └── debug/                       # 排查用 Main
+│   │   └── model/CaseFile               # case.json 反序列化（v2 meta / v1 兼容回退）
 │   └── src/main/resources/preconditions/<endType>/  # 各方言 fixture（DDL + INSERT）
 ├── tis-e2e-test-frontend/   # Angular 17 + ng-zorro 报表前端 + Node tail server
 ├── schema/all-endtypes/     # schema 产物：readers/ writers/ dss/ fss/ commons/ + _index.json + _bundle.json
@@ -84,7 +83,8 @@ tis-e2e-test-parent（本目录 /opt/misc/tis-e2e-test-executor）
 | TIS 前端 | tis-console `npm run ng:serve-jit-arm64` → localhost:4200，e2e 期间常驻，须能直出 `/base/dataxadd` 深链路由 |
 | 报表 UI | tis-e2e-test-frontend：`node server/index.js`（3100）+ `npx ng serve --port 4300`（e2e 期间常驻） |
 | 测试数据源 | 按 `matrix/endpoints.json` 注册（当前仅 mysql 可达：192.168.28.200:3306 root，源库 order2、目标库 shop；其余 20 个端类型 availability=false 待环境） |
-| 凭据 | 各端点 `passwordRef` 指向的环境变量（mysql 为 `MYSQL_PWD`） |
+| ds 实例 | **由 runner 自举**：step3/step5 前后端 `AttrValMap.findExistPlugin` 判存在/全等（配置不一致 fail-loud），缺失经 dataxadd 页 `dbName` 字段 creator-router 弹模态 UI 创建（事件 `dsInstanceEnsured`）——release 包冷启动（cfg_repo/tis_console 为空）可用，无需人工预建 |
+| 凭据 | 各端点 `passwordRef` 双语义：同名环境变量存在则用其值，否则值为字面量密码（2026-12-17 起内联真实密码，随仓库提交） |
 | LLM（可选） | `matrix/llm.json`（见 llm.json.example）+ `apiKeyRef` 指向的环境变量；缺失时自动降级 |
 | 浏览器 | 首次运行自动装 chromium（或 `playwright CLI install chromium`） |
 | Maven 本地仓库 | `~/j2ee_solution/mvn_repository`（tis-plugin 5.1.0 等已缓存；首次依赖解析不要加 `-o`） |
@@ -138,7 +138,7 @@ java -cp "tis-e2e-test-executor/target/classes:$CP" com.qlangtech.tis.e2e.casege
 # 等 LLM 或人工补 step3/step5 字段）。pipeline 代码零 endType 特判。
 ```
 
-### 4. 跑 case（确定性回放，运行期零 LLM）
+### 4. 跑 case（确定性回放，修复路径可选 LLM）
 
 ```bash
 java --add-opens java.base/java.lang=ALL-UNNAMED \
@@ -154,6 +154,16 @@ java --add-opens java.base/java.lang=ALL-UNNAMED \
 # --all：跑 cases/ 下全部 pair；--case=<caseId> 只跑单 case；
 # --case-root=<dir> 显式路径仍兼容（v1 用法）；--dry-run：到 step7 为止不创建不 build
 ```
+
+**表单校验失败快速检测与修复**：step1/3/5 点「下一步」后走 `clickNextProbe` 竞态探测
+（新步骤标志元素 vs `.ant-form-item-explain-error` 红字，500ms 轮询）——服务端校验失败
+（如实例名超长）秒级识别，phenomenon 直接带红字原文，不再傻等 60s 超时。若 `matrix/llm.json`
+存在，`FieldRepairAgent` 会把 字段 key + 红字 + 当前值 (+ full schema 约束) 交给 LLM 生成
+修正值重填重试（≤2 次，事件 `stepRepairAttempted` 记录旧值/新值）；llm.json 缺失时纯快速失败。
+**修复验证通过后自动沉淀回 case.json**（原子写 tmp+ATOMIC_MOVE，事件 `caseUpdated`）：
+step1.fields.name 回写 `meta.pipelineName` 基名（剥运行期时间戳后缀，唯一性机制不变），
+其余字段回写 `steps[].fields`——下次运行直接用正确值，不再触发同类校验错误。
+修复代理惰性初始化——正常跑通的 run 全程零 LLM 调用、不加载 TIS 运行时。
 
 ### 5. 可视化
 
@@ -202,8 +212,9 @@ v2 变化：
 - `meta.generatedBy`：产物来源如实标注（llm / builtin 模板 / incomplete 骨架）。
 
 既有约定不变：
-- `dedupTargetRows`: writer 追加模式下目标表累积历史批次，按 orderBy 去重后比对（不把行数差计为差异）。
-- events.jsonl 事件：`runStarted / caseStarted / stepStarted / stepPassed / stepFailed / assertResult / caseFinished / runFinished`，失败只记现象（phenomenon + screenshot），不做原因分析。
+- **目标表清场**：runner 在 build 前自动 TRUNCATE `asserts[].targetTable`（严格白名单；`--no-reset-target` 可关闭）——writeMode=Insert 等非幂等模式下目标表残留数据会主键冲突（DataX Framework-14 脏数据超限），清场后每次 run 比对的是本 run 刚导入的数据，事件 `targetReset` 记录被清的表。源端表仍由 preconditions 管理，runner 不直连写源库。
+- `dedupTargetRows`: 保留兼容（目标表被清场后通常成为空操作）；历史遗留场景（关闭清场、目标表累积批次）下按 orderBy 去重后比对。
+- events.jsonl 事件：`runStarted / caseStarted / stepStarted / stepPassed / stepFailed / stepRepairAttempted / caseUpdated / targetReset / assertResult / caseFinished / runFinished`，失败只记现象（phenomenon + screenshot），不做原因分析。step 失败即中断本 case（steps 严格顺序依赖，下游必然失败无意义）；Case 级不中断——单个 case 失败不影响继续跑后续 case。
 
 ## 端类型覆盖现状（2026-12-03 采集）
 
@@ -221,9 +232,10 @@ SchemaCollectorMain 对本机运行时（66 tpi）发现式枚举：21 个端类
 1. **运行中替换插件 jar 会导致 `ZipFile invalid LOC header`**：修复插件后必须重启 assemble JVM（IDEA StartAssembleWeb），且重启后仍需验证 `generate_datax_cfgs` 是否恢复。本机遗留问题：IDEA 起的 assemble 中 step7 `generate_datax_cfgs` 仍报该错（疑似 IDEA 运行时链上另有一份坏 zip；API 直触发老实例不受影响），彻底解决前，build 步骤可改为 API 直触发已生成 dataxCfg 的实例。
 2. **「触发构建」按钮构造期 disabled**（PluginAddBtnComponent formDisabled），须等 getAllDesc 解锁后才能点，BuildHistoryPage 已处理。
 3. **触发构建 confirm 模态按钮文案是「执行」**（nzOkText），漏点会静默卡住。
-4. **目标表是追加模式**：多次构建累积行数，比对用 `dedupTargetRows`。
+4. **目标表清场机制**（2026-12-16）：writeMode=Insert + 目标表残留历史数据 = 主键冲突 → DataX Framework-14 脏数据超限 → build 失败（曾在 full_types 全类型 case 反复出现）。解法是 runner 在 build 前 TRUNCATE asserts[].targetTable（通用机制，与 writeMode 无关；`--no-reset-target` 可关闭），而非改 case 的 writeMode——Insert 遇重复数据报错本身是 e2e 要验证的真实行为。
 5. **构建历史列表页不自动轮询**，等待期间周期性点刷新按钮。
 6. mysql 空间类型（POINT/POLYGON 等）在 DatabaseMetaData 返回 OTHER+colSize=0，会被 JSON 修正逻辑误修成 VARCHAR(2000)，导致 server-prepared statement 下 MySQL 拒收。修复：MySQLDataSourceFactory.createColumnMetaBuilder 加 isSpatialTypeName 室卫返回 BINARY（plugins 仓 tis-ds-mysql-plugin，tpi 部署后需重启 assemble）。
 7. **case2/case3 的 step3 之后表单填充超时**：M8 演练现象（full-types 的 transfer 穿梭框、splitPk 下拉等），filler 对这两类表单结构尚未覆盖，现象已落盘待定位（只记现象不分析是方案约定，此处为后续工作备注）。
 8. **采集器与 TIS 运行时共持 plugin 目录锁**：`TIS.get()` 对 pluginDirRoot/tis_loading 加独占文件锁，assemble JVM 运行期间同 data.dir 起采集器可能锁冲突；采集器建议在 assemble 停机窗口跑（2026-12-03 实测可与运行中的 8080 后端并存，但遇锁失败即此因）。
 9. **fastjson `new JSONObject(true).put(k,v)` 陷阱**：`put` 返回的是被覆盖的旧值（null）不是 this，链式当"构造+put"用会把键静默丢成 null（JsonUtil 默认不序列化 null 键）。本工程一律 `fluentPut` 或先建对象再 put。
+10. **pipeline 实例名长度上限 40 字符**：服务端 `DefaultDataxProcessor.DescriptorImpl.MAX_NAME_LENGTH=40`（对应 tis_console_mysql.sql 的 app_name varchar(40)，超长会在落 operation_log 等表时抛 MysqlDataTruncation）。runner 给 `step1.fields.name` 拼的 runId 后缀 `_yyyyMMdd_HHmmss` 占 16 字符，基名 >24 字符时 step1 必然红字「长度不能超过40个字符」——曾致 mysql2mysql-fulltypes-01 每次必挂（25+16=41）。2026-12-16 起 clickNextProbe 秒级识别 + FieldRepairAgent（llm.json 存在时）LLM 截短重试；无 LLM 时快速失败，需人工把 case 基名改短。

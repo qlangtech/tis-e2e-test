@@ -30,6 +30,7 @@ import com.qlangtech.tis.extension.Descriptor;
 import com.qlangtech.tis.manage.common.HttpUtils;
 import com.qlangtech.tis.offline.FileSystemFactory;
 import com.qlangtech.tis.plugin.IEndTypeGetter;
+import com.qlangtech.tis.plugin.datax.transformer.UDFDefinition;
 import com.qlangtech.tis.plugin.ds.DataSourceFactory;
 import com.qlangtech.tis.trigger.util.JsonUtil;
 import com.qlangtech.tis.util.DescriptorsJSONForAIPrompt;
@@ -116,6 +117,7 @@ public class SchemaCollectorMain {
         byRole.put("writer", concreteImpls(DataxWriter.class));
         byRole.put("ds", concreteImpls(DataSourceFactory.class));
         byRole.put("fs", concreteImpls(FileSystemFactory.class));
+        byRole.put("transformer", concreteImpls(UDFDefinition.class));
         byRole.put("common", Arrays.asList(COMMON_IMPLS));
 
         // ---- 逐 impl 采集 ----

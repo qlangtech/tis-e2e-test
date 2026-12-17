@@ -213,9 +213,9 @@ public final class CaseTemplates {
             t.put("pk", new JSONArray(List.of("id")));
             t.put("columns", "*");
             step4.put("tables", new JSONArray(List.of(t)));
-            JSONObject transformer = new JSONObject(true);
-            transformer.put("skip", true);
-            step4.put("transformer", transformer);
+            // transformer：模板路径分配 2 个 UDF（Copy Field + SubStr，覆盖「已有列→虚拟列」
+            // 与「列值截取」两类核心转换；其余 7 个由 LLM 主路径/其他 pair 分摊）
+            step4.put("transformer", buildTemplateTransformer(table));
             steps.add(step4);
 
             JSONObject step5 = new JSONObject(true);
@@ -262,7 +262,52 @@ public final class CaseTemplates {
             }
             c.put("asserts", asserts);
 
+            // transformer 虚拟列断言（Copy Field 语义：目标虚拟列值==源字段值）
+            if (jdbcVerify) {
+                JSONObject a3 = new JSONObject(true);
+                a3.put("targetCol", "varchar_c_copy");
+                a3.put("sourceCol", "varchar_c");
+                ((JSONObject) asserts.get(asserts.size() - 1)).put("virtualColumnAsserts",
+                        new JSONArray(List.of(a3)));
+            }
+
             return c;
+        }
+
+        /**
+         * 模板内置 transformer 声明：2 个 UDF（Copy Field + SubStr），目标端虚拟列命名固定。
+         * 目标端 DDL 需含 varchar_c_copy / varchar_c_substr 列（preconditions fixture 超集）。
+         */
+        private static JSONObject buildTemplateTransformer(String table) {
+            JSONObject transformer = new JSONObject(true);
+            transformer.put("skip", false);
+
+            JSONObject copyFields = new JSONObject(true);
+            copyFields.put("from", "varchar_c");
+            JSONObject copyTo = new JSONObject(true);
+            copyTo.put("name", "varchar_c_copy");
+            copyFields.put("to", copyTo);
+
+            JSONObject substrFields = new JSONObject(true);
+            substrFields.put("from", "varchar_c");
+            substrFields.put("start", 1);
+            substrFields.put("length", 5);
+            JSONObject substrTo = new JSONObject(true);
+            substrTo.put("name", "varchar_c_substr");
+            substrFields.put("to", substrTo);
+
+            JSONObject copyUdf = new JSONObject(true);
+            copyUdf.put("impl", "com.qlangtech.tis.plugin.datax.transformer.impl.CopyValUDF");
+            copyUdf.put("displayName", "Copy Field");
+            copyUdf.put("fields", copyFields);
+
+            JSONObject substrUdf = new JSONObject(true);
+            substrUdf.put("impl", "com.qlangtech.tis.plugin.datax.transformer.impl.SubStrUDF");
+            substrUdf.put("displayName", "SubStr");
+            substrUdf.put("fields", substrFields);
+
+            transformer.put("udfs", new JSONArray(List.of(copyUdf, substrUdf)));
+            return transformer;
         }
 
         private static String require(String v, String msg) {

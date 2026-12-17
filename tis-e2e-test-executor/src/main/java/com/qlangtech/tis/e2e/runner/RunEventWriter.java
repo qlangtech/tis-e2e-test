@@ -35,6 +35,21 @@ import java.nio.file.StandardOpenOption;
  */
 public class RunEventWriter implements AutoCloseable {
 
+    // ---------- 事件类型常量（events.jsonl 的 event 字段，格式冻结、只增不改） ----------
+
+    public static final String EV_RUN_STARTED = "runStarted";
+    public static final String EV_CASE_STARTED = "caseStarted";
+    public static final String EV_STEP_STARTED = "stepStarted";
+    public static final String EV_STEP_PASSED = "stepPassed";
+    public static final String EV_STEP_FAILED = "stepFailed";
+    public static final String EV_CASE_FINISHED = "caseFinished";
+    public static final String EV_STEP_REPAIR_ATTEMPTED = "stepRepairAttempted";
+    public static final String EV_CASE_UPDATED = "caseUpdated";
+    public static final String EV_TARGET_RESET = "targetReset";
+    public static final String EV_DS_INSTANCE_ENSURED = "dsInstanceEnsured";
+    public static final String EV_ASSERT_RESULT = "assertResult";
+    public static final String EV_RUN_FINISHED = "runFinished";
+
     private final BufferedWriter writer;
     private final Path eventsFile;
 
@@ -68,28 +83,28 @@ public class RunEventWriter implements AutoCloseable {
         JSONObject p = new JSONObject(true);
         p.put("runId", runId);
         p.put("totalCases", totalCases);
-        emit("runStarted", p);
+        emit(EV_RUN_STARTED, p);
     }
 
     public void caseStarted(String caseId, String title) {
         JSONObject p = new JSONObject(true);
         p.put("caseId", caseId);
         p.put("title", title);
-        emit("caseStarted", p);
+        emit(EV_CASE_STARTED, p);
     }
 
     public void stepStarted(String caseId, String step) {
         JSONObject p = new JSONObject(true);
         p.put("caseId", caseId);
         p.put("step", step);
-        emit("stepStarted", p);
+        emit(EV_STEP_STARTED, p);
     }
 
     public void stepPassed(String caseId, String step) {
         JSONObject p = new JSONObject(true);
         p.put("caseId", caseId);
         p.put("step", step);
-        emit("stepPassed", p);
+        emit(EV_STEP_PASSED, p);
     }
 
     /** 失败只记现象，不做原因分析 */
@@ -102,14 +117,64 @@ public class RunEventWriter implements AutoCloseable {
         if (screenshot != null) {
             p.put("screenshot", screenshot);
         }
-        emit("stepFailed", p);
+        emit(EV_STEP_FAILED, p);
     }
 
     public void caseFinished(String caseId, boolean success) {
         JSONObject p = new JSONObject(true);
         p.put("caseId", caseId);
         p.put("success", success);
-        emit("caseFinished", p);
+        emit(EV_CASE_FINISHED, p);
+    }
+
+    /**
+     * 运行期字段修复事件：记录事实（字段 key、红字原文、旧值/新值、第几次尝试），
+     * 不做原因分析。增量事件类型，不改 EVENT_FORMAT_VERSION（报表 UI 对未知类型容忍）。
+     */
+    public void stepRepairAttempted(String caseId, String step, String fieldKey,
+                                    String errorText, String oldValue, String newValue, int attempt) {
+        JSONObject p = new JSONObject(true);
+        p.put("caseId", caseId);
+        p.put("step", step);
+        p.put("fieldKey", fieldKey);
+        p.put("error", errorText);
+        p.put("oldValue", oldValue);
+        if (newValue != null) {
+            p.put("newValue", newValue);
+        }
+        p.put("attempt", attempt);
+        emit(EV_STEP_REPAIR_ATTEMPTED, p);
+    }
+
+    /**
+     * LLM 修复验证通过后沉淀回 case.json 的事件：记录事实（回写目标、字段、新值）。
+     * target: meta.pipelineName（step1.fields.name 的源头基名）/ steps.fields（其余字段）。
+     */
+    public void caseUpdated(String caseId, String step, String fieldKey, String target, String newValue) {
+        JSONObject p = new JSONObject(true);
+        p.put("caseId", caseId);
+        p.put("step", step);
+        p.put("fieldKey", fieldKey);
+        p.put("target", target);
+        p.put("newValue", newValue);
+        emit(EV_CASE_UPDATED, p);
+    }
+
+    /** build 前目标表清场事件：记录被 TRUNCATE 的表清单（case.json asserts 白名单） */
+    public void targetReset(String caseId, java.util.List<String> tables) {
+        JSONObject p = new JSONObject(true);
+        p.put("caseId", caseId);
+        p.put("tables", String.join(",", tables));
+        emit(EV_TARGET_RESET, p);
+    }
+
+    /** ds 实例自举事件：status = created（本次 UI 创建）/ exists（已存在跳过） */
+    public void dsInstanceEnsured(String caseId, String name, String status) {
+        JSONObject p = new JSONObject(true);
+        p.put("caseId", caseId);
+        p.put("name", name);
+        p.put("status", status);
+        emit(EV_DS_INSTANCE_ENSURED, p);
     }
 
     /** M6：JDBC 比对结果事件（assert 阶段） */
@@ -121,7 +186,7 @@ public class RunEventWriter implements AutoCloseable {
         p.put("sourceTable", sourceTable);
         p.put("targetTable", targetTable);
         p.putAll(compareJson);
-        emit("assertResult", p);
+        emit(EV_ASSERT_RESULT, p);
     }
 
     /** M6：UI 状态断言结果事件 */
@@ -132,7 +197,7 @@ public class RunEventWriter implements AutoCloseable {
         p.put("expect", expect);
         p.put("passed", passed);
         p.put("actual", actual);
-        emit("assertResult", p);
+        emit(EV_ASSERT_RESULT, p);
     }
 
     public void runFinished(String runId, int passed, int failed) {
@@ -140,7 +205,7 @@ public class RunEventWriter implements AutoCloseable {
         p.put("runId", runId);
         p.put("passed", passed);
         p.put("failed", failed);
-        emit("runFinished", p);
+        emit(EV_RUN_FINISHED, p);
     }
 
     @Override

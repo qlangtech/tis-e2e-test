@@ -1,0 +1,92 @@
+{
+	"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyValUDF",
+	"displayName":"Copy Field",
+	"jsonSchema":{
+		"schema":{
+			"additionalProperties":false,
+			"type":"object",
+			"properties":{
+				"impl":{
+					"const":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyValUDF",
+					"description":"concrete plugin implement class",
+					"type":"string"
+				},
+				"vals":{
+					"additionalProperties":false,
+					"type":"object",
+					"properties":{
+						"from":{
+							"description":"从下拉列表中选择记录中的某一列，作为需要转换的值来源",
+							"type":"string"
+						},
+						"to":{
+							"description":"设置拷贝到的列，有两种执行模式：\n1. 可以新添加一列: 可以选择 `Virtual Column`，设置新列的名称，并且为新列设置`类型`\n2. 替换原有记录的值: 可以选择 `Target Column`，从下拉列表中选择原有记录中的某一列作为替换目标",
+							"type":"array"
+						},
+						"valTransform":{
+							"oneOf":[
+								{
+									"additionalProperties":false,
+									"type":"object",
+									"properties":{
+										"dateFormat":{
+											"default":"yyyy_MM_dd",
+											"description":"目标字符串格式，从枚举中选择（如 yyyy-MM-dd 按天、yyyy-MM 按月、ISO 周 2026-W51），可用于 Paimon 时间分区字段；仅支持 date/datetime/timestamp 类型列，其他类型运行期报错\n `default`:\"yyyy_MM_dd\"",
+											"type":"string",
+											"enum":[
+												"yyyyMMdd_HH_mm_ss",
+												"yyyyMMddHHmmss",
+												"yyyyMMdd",
+												"yyyy_MM_dd",
+												"yyyy_MM",
+												"yyyyMM",
+												"yyyy_MM_dd_HH",
+												"ISO_Week"
+											]
+										},
+										"$id":{
+											"const":"com.qlangtech.tis.plugin.datax.transformer.impl.valtransform.DateTimeFormatValTransform",
+											"description":"代表本`oneOf`之一的标识符",
+											"type":"string"
+										}
+									},
+									"required":[
+										"dateFormat",
+										"$id"
+									]
+								},
+								{
+									"additionalProperties":false,
+									"type":"object",
+									"properties":{
+										"$id":{
+											"const":"com.qlangtech.tis.plugin.datax.transformer.impl.valtransform.NoneValTransform",
+											"description":"代表本`oneOf`之一的标识符",
+											"type":"string"
+										}
+									},
+									"required":[
+										"$id"
+									]
+								}
+							],
+							"description":"拷贝时对 from 列值做内容转化（如把日期格式化为指定格式字符串，可用作时间分区字段）；选 none 则原值拷贝"
+						}
+					},
+					"required":[
+						"from",
+						"to",
+						"valTransform"
+					]
+				}
+			},
+			"required":[
+				"impl",
+				"vals"
+			]
+		},
+		"name":"Copy Field",
+		"strict":true
+	},
+	"fieldsDescText":"\n1. `impl` : concrete plugin implement class\n2. `vals.from` : 从下拉列表中选择记录中的某一列，作为需要转换的值来源\n3. `vals.to` : \n   设置拷贝到的列，有两种执行模式：\n   1. 可以新添加一列: 可以选择 `Virtual Column`，设置新列的名称，并且为新列设置`类型`\n   2. 替换原有记录的值: 可以选择 `Target Column`，从下拉列表中选择原有记录中的某一列作为替换目标\n4. `vals.valTransform` : 拷贝时对 from 列值做内容转化（如把日期格式化为指定格式字符串，可用作时间分区字段）；选 none 则原值拷贝\n   * `$id`属性为:DateTime Format\n      1. `vals.valTransform.dateFormat` : \n         目标字符串格式，从枚举中选择（如 yyyy-MM-dd 按天、yyyy-MM 按月、ISO 周 2026-W51），可用于 Paimon 时间分区字段；仅支持 date/datetime/timestamp 类型列，其他类型运行期报错\n          `default`:\"yyyy_MM_dd\"\n      2. `vals.valTransform.$id` : 代表本`oneOf`之一的标识符\n   * `$id`属性为:none\n      1. `vals.valTransform.$id` : 代表本`oneOf`之一的标识符"
+}

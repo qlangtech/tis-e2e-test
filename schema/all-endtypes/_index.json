@@ -1,6 +1,6 @@
 {
-	"generatedAt":"2026-12-16T00:14:12.754254",
-	"implCount":49,
+	"generatedAt":"2026-12-17T13:27:53.748992",
+	"implCount":57,
 	"impls":[
 		{
 			"role":"reader",
@@ -433,6 +433,78 @@
 			"endTypeDesc":"hdfs",
 			"schemaFile":"fss/HdfsFileSystemFactory.json",
 			"schemaFullFile":"full/fss/HdfsFileSystemFactory.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.ConcatUDF",
+			"displayName":"Concat Fields",
+			"endType":"concat",
+			"endTypeDesc":"concat",
+			"schemaFile":"transformers/ConcatUDF.json",
+			"schemaFullFile":"full/transformers/ConcatUDF.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyConstantValUDF",
+			"displayName":"Copy Constant",
+			"endType":"constant",
+			"endTypeDesc":"constant",
+			"schemaFile":"transformers/CopyConstantValUDF.json",
+			"schemaFullFile":"full/transformers/CopyConstantValUDF.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.CopyValUDF",
+			"displayName":"Copy Field",
+			"endType":"clone",
+			"endTypeDesc":"clone",
+			"schemaFile":"transformers/CopyValUDF.json",
+			"schemaFullFile":"full/transformers/CopyValUDF.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.AutoGenerateBigIntIDUDF",
+			"displayName":"Create BigInt",
+			"endType":"auto-generate",
+			"endTypeDesc":"auto-generate",
+			"schemaFile":"transformers/AutoGenerateBigIntIDUDF.json",
+			"schemaFullFile":"full/transformers/AutoGenerateBigIntIDUDF.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.DataMaskingUDF",
+			"displayName":"Data Masking",
+			"endType":"mask",
+			"endTypeDesc":"mask",
+			"schemaFile":"transformers/DataMaskingUDF.json",
+			"schemaFullFile":"full/transformers/DataMaskingUDF.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.JSONSplitterUDF",
+			"displayName":"JSON Splitter",
+			"endType":"splitter",
+			"endTypeDesc":"splitter",
+			"schemaFile":"transformers/JSONSplitterUDF.json",
+			"schemaFullFile":"full/transformers/JSONSplitterUDF.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.RegexPatternReplace",
+			"displayName":"Regex Replace",
+			"endType":"replace",
+			"endTypeDesc":"replace",
+			"schemaFile":"transformers/RegexPatternReplace.json",
+			"schemaFullFile":"full/transformers/RegexPatternReplace.json"
+		},
+		{
+			"role":"transformer",
+			"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.SubStrUDF",
+			"displayName":"SubStr",
+			"endType":"substr",
+			"endTypeDesc":"substr",
+			"schemaFile":"transformers/SubStrUDF.json",
+			"schemaFullFile":"full/transformers/SubStrUDF.json"
 		},
 		{
 			"role":"common",
