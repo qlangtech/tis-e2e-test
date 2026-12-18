@@ -4,18 +4,43 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.qlangtech.tis</groupId>
+    <parent>
+        <groupId>com.qlangtech.tis</groupId>
+        <artifactId>tis-parent</artifactId>
+        <version>2.2.0</version>
+        <relativePath/>
+    </parent>
+
     <artifactId>tis-e2e-test-parent</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <!--https://maven.apache.org/maven-ci-friendly.html-->
+    <version>${revision}</version>
     <packaging>pom</packaging>
     <name>TIS E2E Test Parent</name>
     <description>TIS 端到端测试工程：Java(Playwright) runner + Angular 报表前端 + cases/schema/results 产物</description>
+
+    <scm>
+        <connection>scm:git:git://github.com/qlangtech/tis-e2e-test.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/qlangtech/tis-e2e-test.git</developerConnection>
+        <url>https://github.com/qlangtech/tis-e2e-test</url>
+        <tag>HEAD</tag>
+    </scm>
 
     <modules>
         <module>tis-e2e-test-executor</module>
     </modules>
 
     <properties>
+        <revision>5.1.0</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.qlangtech.tis</groupId>
+                <artifactId>tis-plugin</artifactId>
+                <version>${revision}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 </project>
