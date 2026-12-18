@@ -356,9 +356,7 @@ public class JdbcComparator {
         }
         for (Map<String, Object> drow : dstRows) {
             Object actual = drow.get(va.targetCol);
-            if (actual == null || StringUtils.isEmpty(String.valueOf(actual))) {
-                return false; // 虚拟列必须被 transformer 产出
-            }
+            String actualStr = actual == null ? null : StringUtils.trimToNull(String.valueOf(actual));
             Object expect;
             if (va.sourceCol != null) {
                 Map<String, Object> srow = srcByKey.get(String.valueOf(drow.get(orderByCol)));
@@ -366,7 +364,12 @@ public class JdbcComparator {
             } else {
                 expect = va.expectVal;
             }
-            if (expect == null || !String.valueOf(expect).equals(String.valueOf(actual))) {
+            String expectStr = expect == null ? null : StringUtils.trimToNull(String.valueOf(expect));
+            // null == null 视为一致（Copy Field 复制 NULL 值是合法转换结果）
+            if (expectStr == null && actualStr == null) {
+                continue;
+            }
+            if (expectStr == null || actualStr == null || !expectStr.equals(actualStr)) {
                 return false;
             }
         }
@@ -395,8 +398,9 @@ public class JdbcComparator {
                 for (int i = 1; i <= colCount; i++) {
                     String col = meta.getColumnLabel(i);
                     int type = meta.getColumnType(i);
+                    String typeName = meta.getColumnTypeName(i);
                     Object raw = rs.getObject(i);
-                    row.put(col, RowNormalizer.normalize(raw, type, col));
+                    row.put(col, RowNormalizer.normalize(raw, type, col, typeName));
                 }
                 rows.add(row);
                 fetched++;

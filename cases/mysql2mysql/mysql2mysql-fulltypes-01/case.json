@@ -2,8 +2,8 @@
 	"meta":{
 		"id":"mysql2mysql-fulltypes-01",
 		"title":"full_types 全类型字段同步",
-		"family":"mysql_mysql_e2e_fulltypes",
-		"pipelineName":"mysql_e2e_fulltypes",
+		"family":"mysql_mysql_e2e_fulltype",
+		"pipelineName":"mysql_mysql_e2e_fulltype",
 		"passwordRef":"123456",
 		"generatedBy":"builtin-template:mysql-full",
 		"verify":{
@@ -40,7 +40,7 @@
 		{
 			"step":"step1",
 			"fields":{
-				"name":"mysql_mysql_e2e_fulltypes",
+				"name":"mysql_mysql_e2e_fulltype",
 				"globalCfg":"datax-global-config",
 				"dptId":"/2dfire/mis_centre",
 				"recept":"e2e-tester"
@@ -129,6 +129,37 @@
 			"trigger":true,
 			"successText":"成功",
 			"timeoutMs":900000
+		},
+		{
+			"step":"incr",
+			"incrConfig":{
+				"displayName":"Flink",
+				"fields":{
+					"flinkCluster":"flink201"
+				}
+			},
+			"mq":{
+				"impl":"com.qlangtech.tis.plugins.incr.flink.cdc.mysql.FlinkCDCMySQLSourceFactory",
+				"fields":{
+					
+				},
+				"displayName":"Flink-CDC-MySQL"
+			},
+			"sink":{
+				"impl":"com.qlangtech.tis.plugin.incr.TISSinkFactory",
+				"displayName":"StreamAPI",
+				"fields":{
+					
+				}
+			}
+		},
+		{
+			"step":"incrVerify",
+			"changeFile":"preconditions/mysql/full_types_incr_change.sql",
+			"pollTimeoutMs":180000
+		},
+		{
+			"step":"incrTeardown"
 		}
 	],
 	"asserts":[

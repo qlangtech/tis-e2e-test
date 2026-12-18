@@ -1,0 +1,128 @@
+{
+	"asserts":[
+		{
+			"description":"构建任务状态为成功，任务详情中可见按 splitPk 切分的多个并发子任务",
+			"type":"ui"
+		},
+		{
+			"expect":5,
+			"description":"目标端表 order_splitpk 已创建且包含虚拟列 order_id_bigint、order_no_regex",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='shop' AND table_name='order_splitpk' AND column_name IN ('order_id','order_no','customer_name','order_id_bigint','order_no_regex')"
+		},
+		{
+			"expect":"equals source count",
+			"description":"并发切分后目标端行数与源端一致，无重复或丢失",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_splitpk"
+		},
+		{
+			"expect":0,
+			"description":"Create BigInt 虚拟列 order_id_bigint 非空且为 bigint 类型",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_splitpk WHERE order_id_bigint IS NULL"
+		},
+		{
+			"expect":0,
+			"description":"Regex Replace 结果：order_no_regex 将前缀 NO- 替换为 ORD-",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_splitpk WHERE order_no_regex <> REPLACE(order_no, 'NO-', 'ORD-')"
+		}
+	],
+	"meta":{
+		"pipelineName":"mysql2mysql_splitpk_concurrent",
+		"targetEndType":"mysql",
+		"id":"mysql2mysql-splitpk-03",
+		"schemaBundleHash":"c5f4a0656aad079d1b731b8fc1de8c2a",
+		"title":"并发切分同步：reader 按 splitPk 切分并发读取，验证 Create BigInt 与 Regex Replace 算子",
+		"family":"mysql2mysql",
+		"sourceEndType":"mysql",
+		"generatedBy":"llm:DeepSeek"
+	},
+	"preconditions":{
+		"insertFile":"",
+		"type":"sql",
+		"table":"order_splitpk",
+		"target":"source",
+		"ddlFile":""
+	},
+	"steps":[
+		{
+			"description":"新建管道 mysql2mysql_splitpk_concurrent，pair=mysql2mysql",
+			"step":"step1"
+		},
+		{
+			"form":{
+				"impl":"com.qlangtech.tis.plugin.datax.DataxMySQLReader",
+				"vals":{
+					"dbName":"order2"
+				}
+			},
+			"description":"配置源端 Reader：impl=com.qlangtech.tis.plugin.datax.DataxMySQLReader，vals.dbName 选择数据源实例 order2",
+			"step":"step2"
+		},
+		{
+			"columns":[
+				"order_id",
+				"order_no",
+				"customer_name"
+			],
+			"description":"选择源表 order_splitpk，读取列 order_id、order_no、customer_name，并确认 order_id 可作为 splitPk 切分键",
+			"step":"step3",
+			"table":"order_splitpk"
+		},
+		{
+			"form":{
+				"impl":"com.qlangtech.tis.plugin.datax.transformer.RecordTransformerRules",
+				"vals":{
+					"rules":[
+						{
+							"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.AutoGenerateBigIntIDUDF",
+							"fields":{
+								"valType":"bigint",
+								"to":{
+									"name":"order_id_bigint"
+								}
+							}
+						},
+						{
+							"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.RegexPatternReplace",
+							"fields":{
+								"pattern":"^NO-",
+								"from":"order_no",
+								"throwErrorNotMatch":false,
+								"replaceContent":"ORD-"
+							}
+						}
+					]
+				}
+			},
+			"description":"配置 RecordTransformerRules，分配 2 个 transformer 算子：Create BigInt 生成虚拟列 order_id_bigint；Regex Replace 对 order_no 做正则替换输出到 order_no_regex",
+			"step":"step4"
+		},
+		{
+			"form":{
+				"impl":"com.qlangtech.tis.plugin.datax.DataxMySQLWriter",
+				"vals":{
+					"autoCreateTable":{
+						"addComment":{
+							"$id":"com.qlangtech.tis.plugin.datax.common.impl.AutoCreateTableColCommentSwitchON"
+						},
+						"$id":"com.qlangtech.tis.plugin.datax.MySQLAutoCreateTable"
+					},
+					"dbName":"shop"
+				}
+			},
+			"description":"配置目标端 Writer：impl=com.qlangtech.tis.plugin.datax.DataxMySQLWriter，vals.dbName 选择数据源实例 shop，autoCreateTable 选择 $id=com.qlangtech.tis.plugin.datax.MySQLAutoCreateTable 且 addComment 选择 $id=com.qlangtech.tis.plugin.datax.common.impl.AutoCreateTableColCommentSwitchON",
+			"step":"step5"
+		},
+		{
+			"description":"保存并校验元数据映射，确认虚拟列 order_id_bigint、order_no_regex 已生成，且 splitPk 切分配置生效",
+			"step":"step7"
+		},
+		{
+			"description":"触发构建并执行全量同步，等待任务成功",
+			"step":"build"
+		}
+	]
+}

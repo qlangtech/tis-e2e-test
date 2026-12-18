@@ -75,20 +75,23 @@ public class CaseRunner {
     public static final String STEP5 = "step5";
     public static final String STEP7 = "step7";
     public static final String STEP_BUILD = "build";
+    public static final String STEP_INCR = "incr";
+    public static final String STEP_INCR_VERIFY = "incrVerify";
+    public static final String STEP_INCR_TEARDOWN = "incrTeardown";
 
     // ---------- case.json JSON key ----------
 
-    private static final String KEY_STEP = "step";
-    private static final String KEY_FIELDS = "fields";
-    private static final String KEY_PLUGIN = "plugin";
-    private static final String KEY_IMPL = "impl";
-    private static final String KEY_NAME = "name";
-    private static final String KEY_READER = "reader";
-    private static final String KEY_WRITER = "writer";
-    private static final String KEY_TABLES = "tables";
+    public static final String KEY_STEP = "step";
+    public static final String KEY_FIELDS = "fields";
+    public static final String KEY_PLUGIN = "plugin";
+    public static final String KEY_IMPL = "impl";
+    public static final String KEY_NAME = "name";
+    public static final String KEY_READER = "reader";
+    public static final String KEY_WRITER = "writer";
+    public static final String KEY_TABLES = "tables";
     private static final String KEY_TABLE = "table";
     private static final String KEY_PK = "pk";
-    private static final String KEY_META = "meta";
+    public static final String KEY_META = "meta";
     private static final String KEY_LABEL = "label";
     private static final String KEY_TIMEOUT_MS = "timeoutMs";
     private static final String KEY_TYPE = "type";
@@ -102,11 +105,23 @@ public class CaseRunner {
      */
     private static final String KEY_DB_NAME = "dbName";
     /** step4.transformer 声明键 */
-    private static final String KEY_TRANSFORMER = "transformer";
+    public static final String KEY_TRANSFORMER = "transformer";
     /** endpoints.json 端点 endType 键 / mysql 端点标识 / verify 声明键（legacy 凭据来源） */
     private static final String KEY_ENDTYPE = "endType";
+    private static final String KEY_CHANGE_FILE = "changeFile";
+    private static final String KEY_POLL_TIMEOUT_MS = "pollTimeoutMs";
+    /** incrVerify 轮询比对间隔 */
+    private static final long INCR_POLL_INTERVAL_MS = 5000;
+    /** incrVerify 轮询默认超时 */
+    private static final long DFT_INCR_POLL_TIMEOUT_MS = 180_000;
     private static final String ENDTYPE_MYSQL = "mysql";
     private static final String KEY_VERIFY = "verify";
+    /** step7.action / build.trigger / transformer.skip / transformer.udfs[].displayName（CaseValidator/TransformerDrawerPage 共用） */
+    public static final String KEY_ACTION = "action";
+    public static final String KEY_TRIGGER = "trigger";
+    public static final String KEY_SKIP = "skip";
+    public static final String KEY_UDFS = "udfs";
+    public static final String KEY_DISPLAY_NAME = "displayName";
     // 修复回写相关
     private static final String KEY_STEPS = "steps";
     /**
@@ -231,7 +246,9 @@ public class CaseRunner {
                 eventWriter.stepStarted(caseId, stepName);
 
                 try {
-                    if (dryRun && (stepName.equals(STEP7) || stepName.equals(STEP_BUILD))) {
+                    if (dryRun && (stepName.equals(STEP7) || stepName.equals(STEP_BUILD)
+                            || stepName.equals(STEP_INCR) || stepName.equals(STEP_INCR_VERIFY)
+                            || stepName.equals(STEP_INCR_TEARDOWN))) {
                         LOG.info("[dry-run] skip step: {}", stepName);
                         continue;
                     }
@@ -319,7 +336,7 @@ public class CaseRunner {
                 JSONArray tables = step.getJSONArray(KEY_TABLES);
                 JSONObject transformerDecl = step.getJSONObject(KEY_TRANSFORMER);
                 boolean skipTransformer = transformerDecl == null
-                        || transformerDecl.getBooleanValue("skip");
+                        || transformerDecl.getBooleanValue(KEY_SKIP);
                 for (int i = 0; i < tables.size(); i++) {
                     JSONObject t = tables.getJSONObject(i);
                     String tableName = t.getString(KEY_TABLE);
@@ -358,6 +375,18 @@ public class CaseRunner {
                 dataxAddPage.confirmCreate();
                 // 等待创建成功提示/跳转
                 pm.settle(page);
+                break;
+            }
+            case STEP_INCR: {
+                ensureIncrChannel(dataxAddPage, caseFile, step, page);
+                break;
+            }
+            case STEP_INCR_VERIFY: {
+                verifyIncrSync(dataxAddPage, caseFile, step);
+                break;
+            }
+            case STEP_INCR_TEARDOWN: {
+                deleteIncrInstance(dataxAddPage, caseFile, page);
                 break;
             }
             case STEP_BUILD: {
@@ -412,6 +441,10 @@ public class CaseRunner {
     private void fillThenNext(DataxAddPage dataxAddPage, String caseId, int stepIndex, String stepName,
                               JSONObject fields, String pluginImpl,
                               String successSelector, long timeoutMs) throws Exception {
+        if (fields == null) {
+            throw new IllegalStateException("case.json " + stepName + ".fields missing"
+                    + " (run CaseGenMain to regenerate, or fix the case declaration)");
+        }
         Page page = dataxAddPage.getPage();
         List<DataxAddPage.FieldError> previousErrors = null;
         // 本次 fillThenNext 中实际应用的修复（fieldKey -> 新值），probe 成功切步时才沉淀回 case.json
@@ -445,6 +478,12 @@ public class CaseRunner {
                     fields.put(err.fieldKey, newVal.get());
                     appliedRepairs.put(err.fieldKey, newVal.get());
                     repaired = true;
+                    // step1 的 name 被 repair 改写 → 同步刷新 runScopedPipeline，
+                    // 否则后续 build/incr 步骤仍用超长旧名（旧管道不存在 → build 必失败）
+                    if (STEP1.equals(stepName) && CaseRunner.KEY_NAME.equals(err.fieldKey)) {
+                        this.runScopedPipeline = newVal.get();
+                        LOG.info("runScopedPipeline refreshed by repair: {}", newVal.get());
+                    }
                 }
             }
             if (!repaired) {
@@ -547,6 +586,146 @@ public class CaseRunner {
         String ddlFile = step.getString("ddlFile");
         String insertFile = step.getString("insertFile");
         LOG.info("[preconditions] execute manually or via external script: {}, {}", ddlFile, insertFile);
+    }
+
+    // ---------- 增量同步（flink cdc：创建/部署/DML 触发/比对/删除） ----------
+
+    /**
+     * incr step：创建并部署增量通道（向导 3 步 + RUNNING）。
+     * rerun 幂等：已有增量实例先删除（teardown-first）再创建。
+     */
+    private void ensureIncrChannel(DataxAddPage dataxAddPage, CaseFile caseFile,
+                                   JSONObject step, Page page) throws Exception {
+        String caseId = caseFile.getId();
+        String pipeline = this.runScopedPipeline;
+        com.qlangtech.tis.e2e.page.IncrBuildPage incrPage =
+                new com.qlangtech.tis.e2e.page.IncrBuildPage(page, pm);
+        incrPage.open(pipeline);
+        if (incrPage.hasIncrChannel()) {
+            LOG.info("[{}] incr channel exists -> teardown first (rerun idempotent)", caseId);
+            incrPage.deleteIncrInstance();
+            incrPage.open(pipeline);
+        }
+        incrPage.createIncrChannel(pipeline, step);
+    }
+
+    /**
+     * incrVerify step：源端执行 changeFile DML（UPDATE/INSERT/DELETE）触发 binlog 增量，
+     * 轮询 jdbc 比对直到目标端一致或超时。
+     * 边界说明：runner 直连源库执行 DML 是需求第 7 条的必然要求（preconditions 仍人工）。
+     */
+    private void verifyIncrSync(DataxAddPage dataxAddPage, CaseFile caseFile,
+                                JSONObject step) throws Exception {
+        String caseId = caseFile.getId();
+        String changeFile = step.getString(KEY_CHANGE_FILE);
+        long pollTimeoutMs = step.containsKey(KEY_POLL_TIMEOUT_MS)
+                ? step.getLongValue(KEY_POLL_TIMEOUT_MS) : DFT_INCR_POLL_TIMEOUT_MS;
+        Path changePath = RootPaths.resolve(changeFile);
+        if (!Files.exists(changePath)) {
+            throw new IllegalStateException("changeFile not found: " + changePath);
+        }
+        String[] statements = FileUtils.readFileToString(changePath.toFile(), StandardCharsets.UTF_8)
+                .split(";");
+        JSONObject verify = caseFile.getVerify();
+        if (verify == null) {
+            throw new IllegalStateException("incrVerify requires meta.verify (source jdbc endpoint)");
+        }
+        JdbcComparator comparator = newComparator(verify, caseFile);
+        // 源端执行 DML（UPDATE/INSERT/DELETE）
+        String sourceTable = null;
+        JSONArray asserts = caseFile.getAsserts();
+        for (int i = 0; i < asserts.size(); i++) {
+            JSONObject a = asserts.getJSONObject(i);
+            if ("jdbc".equals(a.getString(KEY_TYPE))) {
+                sourceTable = a.getString("sourceTable");
+                break;
+            }
+        }
+        executeSourceDml(caseFile, sourceDb(verify), statements, caseId);
+
+        // 轮询比对直到目标端一致（flink cdc 消费 binlog 有延迟）
+        String targetTable = null;
+        for (int i = 0; i < asserts.size(); i++) {
+            JSONObject a = asserts.getJSONObject(i);
+            if ("jdbc".equals(a.getString(KEY_TYPE))) {
+                targetTable = a.getString("targetTable");
+                break;
+            }
+        }
+        long deadline = System.currentTimeMillis() + pollTimeoutMs;
+        JdbcComparator.CompareResult last = null;
+        while (System.currentTimeMillis() < deadline) {
+            Thread.sleep(INCR_POLL_INTERVAL_MS);
+            last = comparator.compare(sourceDb(verify), sourceTable,
+                    targetDb(verify), targetTable, "id", false);
+            LOG.info("[{}] incr poll compare: passed={}, diffRows={}",
+                    caseId, last.passed, last.diffRows);
+            if (last.passed) {
+                eventWriter.assertJdbc(caseId, sourceTable, targetTable,
+                        (JSONObject) JSON.toJSON(last.toJson()));
+                LOG.info("[{}] incr sync verified (all DML effects reached target)", caseId);
+                return;
+            }
+        }
+        if (last != null) {
+            eventWriter.assertJdbc(caseId, sourceTable, targetTable,
+                    (JSONObject) JSON.toJSON(last.toJson()));
+        }
+        throw new IllegalStateException("incr verify poll timeout (" + pollTimeoutMs
+                + "ms) — target did not converge to source: "
+                + (last != null ? "diffRows=" + last.diffRows + " samples=" + last.diffSamples : "no result"));
+    }
+
+    /** 源端逐条执行 DML（changeFile 语句按分号切分） */
+    private void executeSourceDml(CaseFile caseFile, String sourceDb, String[] statements, String caseId) throws Exception {
+        JSONObject verify = caseFile.getVerify();
+        JSONObject src = verify.getJSONObject("source");
+        String pwd = resolvePassword(src.getString("passwordRef"));
+        try (java.sql.Connection conn = java.sql.DriverManager.getConnection(
+                String.format(JdbcComparator.MYSQL_URL_FMT, src.getString("host"),
+                        src.getIntValue("port"), sourceDb),
+                src.getString("user"), pwd)) {
+            conn.setAutoCommit(true);
+            int executed = 0;
+            for (String stmt : statements) {
+                String sql = stmt.trim();
+                if (sql.isEmpty() || sql.startsWith("--") || sql.startsWith("#")) {
+                    continue;
+                }
+                // 去掉语句内的注释行
+                StringBuilder clean = new StringBuilder();
+                for (String line : sql.split("\n")) {
+                    String t = line.trim();
+                    if (!t.startsWith("--") && !t.startsWith("#")) {
+                        clean.append(line).append("\n");
+                    }
+                }
+                sql = clean.toString().trim();
+                if (sql.isEmpty()) {
+                    continue;
+                }
+                try (java.sql.Statement st = conn.createStatement()) {
+                    st.executeUpdate(sql);
+                    executed++;
+                }
+                LOG.debug("[{}] source dml executed: {}", caseId,
+                        StringUtils.abbreviate(sql, 80));
+            }
+            LOG.info("[{}] source DML executed: {} statement(s)", caseId, executed);
+        }
+    }
+
+    /** incrTeardown step：删除增量实例，释放 flink slot（需求文档 27 节要求） */
+    private void deleteIncrInstance(DataxAddPage dataxAddPage, CaseFile caseFile, Page page) {
+        String pipeline = this.runScopedPipeline;
+        com.qlangtech.tis.e2e.page.IncrBuildPage incrPage =
+                new com.qlangtech.tis.e2e.page.IncrBuildPage(page, pm);
+        incrPage.open(pipeline);
+        if (!incrPage.hasIncrChannel()) {
+            LOG.info("[{}] no incr channel to delete, skip teardown", caseFile.getId());
+            return;
+        }
+        incrPage.deleteIncrInstance();
     }
 
     // ---------- ds 实例自举（后端判存在 + UI 创建，release 包冷启动可用） ----------

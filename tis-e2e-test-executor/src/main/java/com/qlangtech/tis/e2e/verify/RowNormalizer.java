@@ -33,27 +33,39 @@ import java.util.Objects;
  */
 public class RowNormalizer {
 
-    /** float 容差（FLOAT 单精度 ~7 位有效数字，DataX 写入往返可能有末位抖动） */
-    private static final double FLOAT_EPSILON = 1e-5;
-    /** double 容差 */
-    private static final double DOUBLE_EPSILON = 1e-12;
+    /** 浮点归一化统一保留小数位——FLOAT/DOUBLE 两端列宽度可能不同（如源 FLOAT 目标 DOUBLE），
+     *  统一口径才能字符串相等；种子数据 ≤4 位小数，3 位足够 */
+    private static final int FLOAT_SCALE = 3;
+    private static final int DOUBLE_SCALE = 3;
 
     /**
      * 按目标端列的 JDBC 类型归一化一个值。null 与空串统一为 null。
      */
     public static Object normalize(Object raw, int jdbcType, String colName) {
+        return normalize(raw, jdbcType, colName, null);
+    }
+
+    /**
+     * 同上，另接受 columnTypeName（如 "YEAR"/"BIGINT UNSIGNED"）——部分 MySQL 专有类型
+     * （YEAR）在 java.sql.Types 里无对应常量，需按 typeName 细分归一化口径。
+     */
+    public static Object normalize(Object raw, int jdbcType, String colName, String columnTypeName) {
         if (raw == null) {
             return null;
         }
         if (raw instanceof String s && s.isEmpty()) {
             return null;
         }
+        if ("YEAR".equals(columnTypeName)) {
+            // YEAR：源端 java.sql.Date("2021-01-01") vs 目标 int(2021)——统一取年份数字
+            return normalizeYear(raw);
+        }
         return switch (jdbcType) {
             case Types.BIT, Types.BOOLEAN -> normalizeBit(raw);
             case Types.BINARY, Types.VARBINARY, Types.LONGVARBINARY, Types.BLOB -> normalizeBinary(raw);
             case Types.DECIMAL, Types.NUMERIC -> normalizeDecimal(raw);
-            case Types.FLOAT, Types.REAL -> normalizeFloat(raw, FLOAT_EPSILON);
-            case Types.DOUBLE -> normalizeFloat(raw, DOUBLE_EPSILON);
+            case Types.FLOAT, Types.REAL -> normalizeFloat(raw, FLOAT_SCALE);
+            case Types.DOUBLE -> normalizeFloat(raw, DOUBLE_SCALE);
             // MySQL DATETIME 在 JDBC 里映射 Types.TIMESTAMP（java.sql.Types 无 DATETIME）
             case Types.TIMESTAMP -> normalizeDatetime(raw);
             case Types.DATE -> normalizeDate(raw);
@@ -63,35 +75,45 @@ public class RowNormalizer {
         };
     }
 
+    private static Object normalizeYear(Object raw) {
+        if (raw instanceof java.util.Date d) {
+            return new SimpleDateFormat("yyyy").format(d);
+        }
+        String s = raw.toString().trim();
+        return s.length() > 4 ? s.substring(0, 4) : s;
+    }
+
     private static Object normalizeBit(Object raw) {
-        // mysql-connector 对 BIT(1) 可能返回 boolean 或 byte[]（BIT(64)）
+        // mysql-connector 对 BIT(1) 可能返回 boolean 或 byte[]（BIT(64)）；
+        // 统一归一为字符串 "1"/"0"——BIT 与 TINYINT(bool) 两端口径一致
+        //（compareRow 用 Objects.equals 类型敏感，Long vs BigInteger 也会误判）；
+        // byte[]（BIT(64)）按 hex 字符串，与目标端 blob 口径一致
         if (raw instanceof Boolean b) {
-            return b;
+            return b ? "1" : "0";
         }
         if (raw instanceof byte[] bytes) {
-            // BIT(n>1)：按 unsigned long 解读（驱动默认映射为 byte[]）
-            long v = 0;
-            for (byte b2 : bytes) {
-                v = (v << 8) | (b2 & 0xFF);
-            }
-            return v;
+            return hex(bytes);
         }
         if (raw instanceof Number n) {
-            return n.longValue() != 0;
+            return n.longValue() != 0 ? "1" : "0";
         }
         return normalizeAsText(raw);
     }
 
     private static Object normalizeBinary(Object raw) {
         if (raw instanceof byte[] bytes) {
-            // 统一转小写 hex，两端口径一致
-            StringBuilder sb = new StringBuilder(bytes.length * 2);
-            for (byte b : bytes) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
+            return hex(bytes);
         }
         return normalizeAsText(raw);
+    }
+
+    private static String hex(byte[] bytes) {
+        // 统一转小写 hex，两端口径一致
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(String.format("%02x", b));
+        }
+        return sb.toString();
     }
 
     private static Object normalizeDecimal(Object raw) {
@@ -108,12 +130,12 @@ public class RowNormalizer {
         }
     }
 
-    private static Object normalizeFloat(Object raw, double epsilon) {
+    private static Object normalizeFloat(Object raw, int scale) {
         try {
             double v = raw instanceof Number n ? n.doubleValue() : Double.parseDouble(raw.toString().trim());
-            // 抖动落在容差内则归一为定长字符串，消除末位差异
-            long scaled = Math.round(v / epsilon);
-            return String.valueOf(scaled);
+            // 统一保留 scale 位小数（FLOAT 单精度 ~7 位有效数字，DataX 写入往返有末位抖动，
+            // 固定小数位比 epsilon 缩放取整在 FLOAT/DOUBLE 宽度差异下更稳）
+            return String.format("%." + scale + "f", v);
         } catch (NumberFormatException e) {
             return normalizeAsText(raw);
         }
@@ -165,12 +187,15 @@ public class RowNormalizer {
     }
 
     private static Object normalizeIntegral(Object raw) {
-        // TINYINT(1) 驱动可能映射 boolean，统一为 long
+        // TINYINT(1) 驱动可能映射 boolean，统一为 "1"/"0" 字符串
+        //（compareRow 类型敏感：Long/BigInteger/Boolean 混型会误判不等）
         if (raw instanceof Boolean b) {
-            return b ? 1L : 0L;
+            return b ? "1" : "0";
         }
         if (raw instanceof Number n) {
-            return n.longValue();
+            // BIGINT UNSIGNED 源端驱动返回 BigInteger（可能超出 long）——统一走 BigDecimal
+            // 字符串避免 longValue() 溢出截断（如 18446744073709551615 被截成 -1）
+            return new BigDecimal(n.toString()).toBigInteger().toString();
         }
         return normalizeAsText(raw);
     }

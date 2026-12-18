@@ -115,6 +115,10 @@ public final class CaseTemplates {
             String srcDs = CaseGenMain.dsInstanceName(src, "source");
             String dstDs = CaseGenMain.dsInstanceName(dst, "target");
             String pipelinePrefix = src.getString("endType") + "_" + dst.getString("endType");
+            // pipeline 名预算：runner 会在 base 后拼接 "_<runId>"（16 字符），服务端上限 40 ——
+            // base 截断到 24 字符，全量名恒 ≤40，避免 step1 每轮触发长度修复
+            pipelinePrefix = pipelinePrefix.length() > 24
+                    ? pipelinePrefix.substring(0, 24) : pipelinePrefix;
             boolean jdbcVerify = CaseGenMain.isJdbcVerify(src) && CaseGenMain.isJdbcVerify(dst);
 
             List<JSONObject> cases = new ArrayList<>();
@@ -127,7 +131,7 @@ public final class CaseTemplates {
                 cases.add(skeleton(
                         pairId + "-" + slug + "-01",
                         b.getString("title") != null ? b.getString("title") : slug + " 全量同步基线",
-                        pipelinePrefix + "_e2e_" + slug,
+                        budgetPipelineName(pipelinePrefix, slug),
                         table,
                         b.getString("ddlFile"),
                         b.getString("insertFile"),
@@ -243,6 +247,39 @@ public final class CaseTemplates {
             build.put("timeoutMs", 900000);
             steps.add(build);
 
+            // 增量三步：仅 mysql→mysql（flink cdc 依赖源端 binlog + 目标端支持增量写）
+            if (jdbcVerify) {
+                JSONObject incr = new JSONObject(true);
+                incr.put("step", "incr");
+                JSONObject mq = new JSONObject(true);
+                mq.put("impl", "com.qlangtech.tis.plugins.incr.flink.cdc.mysql.FlinkCDCMySQLSourceFactory");
+                mq.put("fields", new JSONObject(true));
+                JSONObject incrConfig = new JSONObject(true);
+                incrConfig.put("displayName", "Flink");
+                JSONObject cfgFields = new JSONObject(true);
+                cfgFields.put("flinkCluster", "flink201");
+                incrConfig.put("fields", cfgFields);
+                incr.put("incrConfig", incrConfig);
+                JSONObject sink = new JSONObject(true);
+                sink.put("impl", "com.qlangtech.tis.plugin.incr.TISSinkFactory");
+                sink.put("displayName", "StreamAPI");
+                sink.put("fields", new JSONObject(true));
+                mq.put("displayName", "Flink-CDC-MySQL");
+                incr.put("mq", mq);
+                incr.put("sink", sink);
+                steps.add(incr);
+
+                JSONObject incrVerify = new JSONObject(true);
+                incrVerify.put("step", "incrVerify");
+                incrVerify.put("changeFile", "preconditions/mysql/full_types_incr_change.sql");
+                incrVerify.put("pollTimeoutMs", 180000);
+                steps.add(incrVerify);
+
+                JSONObject incrTeardown = new JSONObject(true);
+                incrTeardown.put("step", "incrTeardown");
+                steps.add(incrTeardown);
+            }
+
             c.put("steps", steps);
 
             JSONArray asserts = new JSONArray();
@@ -308,6 +345,16 @@ public final class CaseTemplates {
 
             transformer.put("udfs", new JSONArray(List.of(copyUdf, substrUdf)));
             return transformer;
+        }
+
+        /**
+         * pipeline 基名预算：runner 会在基名后拼接 "_<runId>"（16 字符），服务端上限 40 ——
+         * 基名超预算时截断，避免 step1 每轮触发长度修复（repair 会改写 case.json 的
+         * meta.pipelineName，造成生成产物与运行名漂移）。
+         */
+        private static String budgetPipelineName(String pipelinePrefix, String slug) {
+            String base = pipelinePrefix + "_e2e_" + slug;
+            return base.length() > 24 ? base.substring(0, 24) : base;
         }
 
         private static String require(String v, String msg) {

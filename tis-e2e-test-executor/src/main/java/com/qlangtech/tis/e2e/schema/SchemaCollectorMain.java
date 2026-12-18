@@ -118,6 +118,9 @@ public class SchemaCollectorMain {
         byRole.put("ds", concreteImpls(DataSourceFactory.class));
         byRole.put("fs", concreteImpls(FileSystemFactory.class));
         byRole.put("transformer", concreteImpls(UDFDefinition.class));
+        byRole.put("incrStream", concreteImpls(com.qlangtech.tis.plugin.incr.IncrStreamFactory.class));
+        byRole.put("incrSource", concreteImpls(com.qlangtech.tis.async.message.client.consumer.impl.MQListenerFactory.class));
+        byRole.put("incrSink", concreteImpls(com.qlangtech.tis.plugin.incr.TISSinkFactory.class));
         byRole.put("common", Arrays.asList(COMMON_IMPLS));
 
         // ---- 逐 impl 采集 ----

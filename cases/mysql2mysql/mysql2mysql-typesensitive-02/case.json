@@ -1,0 +1,141 @@
+{
+	"asserts":[
+		{
+			"description":"构建任务状态为成功，无类型转换失败告警",
+			"type":"ui"
+		},
+		{
+			"expect":7,
+			"description":"目标端表 order_type_sensitive 已创建且包含虚拟列 mobile_mask、remark_substr",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='shop' AND table_name='order_type_sensitive' AND column_name IN ('id','mobile','order_amount','pay_time','remark','mobile_mask','remark_substr')"
+		},
+		{
+			"expect":0,
+			"description":"decimal 类型 order_amount 精度保持一致",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_type_sensitive t JOIN order2.order_type_sensitive s ON t.id=s.id WHERE t.order_amount <> s.order_amount"
+		},
+		{
+			"expect":0,
+			"description":"datetime 类型 pay_time 值保持一致",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_type_sensitive t JOIN order2.order_type_sensitive s ON t.id=s.id WHERE t.pay_time <> s.pay_time"
+		},
+		{
+			"expect":0,
+			"description":"Data Masking 脱敏结果：mobile_mask 第 4~7 位被替换为 *",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_type_sensitive WHERE mobile_mask <> CONCAT(SUBSTRING(mobile,1,3), '****', SUBSTRING(mobile,8))"
+		},
+		{
+			"expect":0,
+			"description":"SubStr 截取结果：remark_substr 等于 remark 前 8 位",
+			"type":"jdbc",
+			"sql":"SELECT COUNT(*) FROM shop.order_type_sensitive WHERE remark_substr <> SUBSTRING(remark,1,8)"
+		}
+	],
+	"meta":{
+		"pipelineName":"mysql2mysql_type_sensitive",
+		"targetEndType":"mysql",
+		"id":"mysql2mysql-typesensitive-02",
+		"schemaBundleHash":"c5f4a0656aad079d1b731b8fc1de8c2a",
+		"title":"字段类型敏感表同步：覆盖 decimal/datetime/varchar 等类型，验证 SubStr 与 Data Masking 算子",
+		"family":"mysql2mysql",
+		"sourceEndType":"mysql",
+		"generatedBy":"llm:DeepSeek"
+	},
+	"preconditions":{
+		"insertFile":"",
+		"type":"sql",
+		"table":"order_type_sensitive",
+		"target":"source",
+		"ddlFile":""
+	},
+	"steps":[
+		{
+			"description":"新建管道 mysql2mysql_type_sensitive，pair=mysql2mysql",
+			"step":"step1"
+		},
+		{
+			"form":{
+				"impl":"com.qlangtech.tis.plugin.datax.DataxMySQLReader",
+				"vals":{
+					"dbName":"order2"
+				}
+			},
+			"description":"配置源端 Reader：impl=com.qlangtech.tis.plugin.datax.DataxMySQLReader，vals.dbName 选择数据源实例 order2",
+			"step":"step2"
+		},
+		{
+			"columns":[
+				"id",
+				"mobile",
+				"order_amount",
+				"pay_time",
+				"remark"
+			],
+			"description":"选择源表 order_type_sensitive，读取列 id、mobile、order_amount、pay_time、remark，确认 decimal/datetime/varchar 类型元数据识别正确",
+			"step":"step3",
+			"table":"order_type_sensitive"
+		},
+		{
+			"form":{
+				"impl":"com.qlangtech.tis.plugin.datax.transformer.RecordTransformerRules",
+				"vals":{
+					"rules":[
+						{
+							"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.DataMaskingUDF",
+							"fields":{
+								"replaceChar":"*",
+								"start":4,
+								"length":4,
+								"from":"mobile",
+								"to":{
+									"name":"mobile_mask"
+								}
+							}
+						},
+						{
+							"impl":"com.qlangtech.tis.plugin.datax.transformer.impl.SubStrUDF",
+							"fields":{
+								"start":1,
+								"length":8,
+								"from":"remark",
+								"to":{
+									"name":"remark_substr"
+								}
+							}
+						}
+					]
+				}
+			},
+			"description":"配置 RecordTransformerRules，分配 2 个 transformer 算子：Data Masking 对 mobile 做脱敏输出到 mobile_mask；SubStr 截取 remark 前 8 位输出到 remark_substr",
+			"step":"step4"
+		},
+		{
+			"form":{
+				"impl":"com.qlangtech.tis.plugin.datax.DataxMySQLWriter",
+				"vals":{
+					"autoCreateTable":{
+						"addComment":{
+							"$id":"com.qlangtech.tis.plugin.datax.common.impl.AutoCreateTableColCommentSwitchON"
+						},
+						"$id":"com.qlangtech.tis.plugin.datax.MySQLAutoCreateTable"
+					},
+					"dbName":"shop"
+				}
+			},
+			"description":"配置目标端 Writer：impl=com.qlangtech.tis.plugin.datax.DataxMySQLWriter，vals.dbName 选择数据源实例 shop，autoCreateTable 选择 $id=com.qlangtech.tis.plugin.datax.MySQLAutoCreateTable 且 addComment 选择 $id=com.qlangtech.tis.plugin.datax.common.impl.AutoCreateTableColCommentSwitchON",
+			"step":"step5"
+		},
+		{
+			"description":"保存并校验元数据映射，确认目标端列类型与源端 decimal/datetime/varchar 类型兼容，虚拟列 mobile_mask、remark_substr 已生成",
+			"step":"step7"
+		},
+		{
+			"description":"触发构建并执行全量同步，等待任务成功",
+			"step":"build"
+		}
+	]
+}

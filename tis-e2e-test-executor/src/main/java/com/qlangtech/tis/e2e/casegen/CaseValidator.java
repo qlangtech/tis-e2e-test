@@ -22,6 +22,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 
 import com.qlangtech.tis.e2e.RootPaths;
+import com.qlangtech.tis.e2e.runner.CaseRunner;
 import org.apache.commons.io.FileUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -29,7 +30,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * case.json 落盘前的 schema 符合性校验（确定性门禁）。
@@ -63,12 +66,12 @@ public final class CaseValidator {
     public static List<String> validate(JSONObject caseJson, JSONObject fullSubset,
                                         JSONObject src, JSONObject dst) {
         List<String> violations = new ArrayList<>();
-        if (caseJson == null || caseJson.getJSONObject("meta") == null
-                || caseJson.getJSONObject("meta").getString("id") == null) {
+        if (caseJson == null || caseJson.getJSONObject(CaseRunner.KEY_META) == null
+                || caseJson.getJSONObject(CaseRunner.KEY_META).getString("id") == null) {
             violations.add("missing meta.id");
             return violations;
         }
-        String caseId = caseJson.getJSONObject("meta").getString("id");
+        String caseId = caseJson.getJSONObject(CaseRunner.KEY_META).getString("id");
         if (caseJson.getJSONArray("steps") == null || caseJson.getJSONArray("steps").isEmpty()) {
             violations.add(caseId + ": missing steps");
             return violations;
@@ -77,16 +80,124 @@ public final class CaseValidator {
         JSONArray steps = caseJson.getJSONArray("steps");
         for (int i = 0; i < steps.size(); i++) {
             JSONObject step = steps.getJSONObject(i);
-            String stepName = step.getString("step");
-            if ("step3".equals(stepName)) {
-                checkPluginFields(caseId, stepName, step, src.getString("readerImpl"), fullSubset, violations);
-            } else if ("step5".equals(stepName)) {
-                checkPluginFields(caseId, stepName, step, dst.getString("writerImpl"), fullSubset, violations);
-            } else if ("step4".equals(stepName)) {
+            String stepName = step.getString(CaseRunner.KEY_STEP);
+            if (CaseRunner.STEP3.equals(stepName)) {
+                checkPluginFields(caseId, stepName, step, src.getString(CaseRunner.KEY_IMPL), fullSubset, violations);
+            } else if (CaseRunner.STEP5.equals(stepName)) {
+                checkPluginFields(caseId, stepName, step, dst.getString(CaseRunner.KEY_IMPL), fullSubset, violations);
+            } else if (CaseRunner.STEP4.equals(stepName)) {
                 checkTransformer(caseId, step, violations);
             }
         }
+        checkStepStructure(caseId, steps, violations);
         return violations;
+    }
+
+    /**
+     * 步骤结构校验（LLM 产出防线）：每个已知 step 的必备结构必须存在，
+     * 缺失即违规——否则 runner 会在执行期 NPE/fail 在无意义的环节。
+     */
+    // step1 必备字段键（case.json 结构约定，CaseTemplates 生成同款）
+    private static final String KEY_GLOBAL_CFG = "globalCfg";
+    private static final String KEY_DPT_ID = "dptId";
+    private static final String KEY_RECEPT = "recept";
+    /** 必备 step 序列（顺序执行） */
+    private static final String[] REQUIRED_STEPS = {
+            CaseRunner.STEP1, CaseRunner.STEP2, CaseRunner.STEP3,
+            CaseRunner.STEP4, CaseRunner.STEP5, CaseRunner.STEP7, CaseRunner.STEP_BUILD};
+
+    private static void checkStepStructure(String caseId, JSONArray steps, List<String> violations) {
+        Set<String> seen = new LinkedHashSet<>();
+        for (int i = 0; i < steps.size(); i++) {
+            JSONObject step = steps.getJSONObject(i);
+            String stepName = step.getString(CaseRunner.KEY_STEP);
+            String path = caseId + " steps[" + i + "]";
+            if (stepName == null) {
+                violations.add(path + ": missing step name");
+                continue;
+            }
+            seen.add(stepName);
+            switch (stepName) {
+                case CaseRunner.STEP1: {
+                    JSONObject fields = step.getJSONObject(CaseRunner.KEY_FIELDS);
+                    if (fields == null || fields.isEmpty()) {
+                        violations.add(path + "." + CaseRunner.STEP1 + "."
+                                + CaseRunner.KEY_FIELDS + " missing/empty (requires "
+                                + CaseRunner.KEY_NAME + "/" + KEY_GLOBAL_CFG + "/" + KEY_DPT_ID + "/" + KEY_RECEPT + ")");
+                        break;
+                    }
+                    for (String req : new String[]{CaseRunner.KEY_NAME, KEY_GLOBAL_CFG, KEY_DPT_ID, KEY_RECEPT}) {
+                        if (fields.getString(req) == null) {
+                            violations.add(path + "." + CaseRunner.STEP1 + "."
+                                    + CaseRunner.KEY_FIELDS + "." + req + " missing");
+                        }
+                    }
+                    break;
+                }
+                case CaseRunner.STEP2: {
+                    JSONObject reader = step.getJSONObject(CaseRunner.KEY_READER);
+                    JSONObject writer = step.getJSONObject(CaseRunner.KEY_WRITER);
+                    if (reader == null || reader.getString(CaseRunner.KEY_IMPL) == null) {
+                        violations.add(path + "." + CaseRunner.STEP2 + "."
+                                + CaseRunner.KEY_READER + " missing/impl null");
+                    }
+                    if (writer == null || writer.getString(CaseRunner.KEY_IMPL) == null) {
+                        violations.add(path + "." + CaseRunner.STEP2 + "."
+                                + CaseRunner.KEY_WRITER + " missing/impl null");
+                    }
+                    break;
+                }
+                case CaseRunner.STEP3:
+                case CaseRunner.STEP5: {
+                    JSONObject plugin = step.getJSONObject(CaseRunner.KEY_PLUGIN);
+                    if (plugin == null || plugin.getString(CaseRunner.KEY_IMPL) == null) {
+                        violations.add(path + "." + stepName + "." + CaseRunner.KEY_PLUGIN + " missing/impl null");
+                        break;
+                    }
+                    JSONObject fields = plugin.getJSONObject(CaseRunner.KEY_FIELDS);
+                    if (fields == null || fields.isEmpty()) {
+                        violations.add(path + "." + stepName + "." + CaseRunner.KEY_PLUGIN
+                                + "." + CaseRunner.KEY_FIELDS + " missing/empty");
+                    }
+                    break;
+                }
+                case CaseRunner.STEP4: {
+                    if (step.getJSONArray(CaseRunner.KEY_TABLES) == null
+                            || step.getJSONArray(CaseRunner.KEY_TABLES).isEmpty()) {
+                        violations.add(path + "." + CaseRunner.STEP4 + "."
+                                + CaseRunner.KEY_TABLES + " missing/empty");
+                    }
+                    if (step.getJSONObject(CaseRunner.KEY_TRANSFORMER) == null) {
+                        violations.add(path + "." + CaseRunner.STEP4 + "."
+                                + CaseRunner.KEY_TRANSFORMER + " missing (declare "
+                                + CaseRunner.KEY_SKIP + "=true or " + CaseRunner.KEY_UDFS + "[])");
+                    }
+                    break;
+                }
+                case CaseRunner.STEP7: {
+                    if (step.getString(CaseRunner.KEY_ACTION) == null) {
+                        violations.add(path + "." + CaseRunner.STEP7 + "."
+                                + CaseRunner.KEY_ACTION + " missing");
+                    }
+                    break;
+                }
+                case CaseRunner.STEP_BUILD: {
+                    if (!step.containsKey(CaseRunner.KEY_TRIGGER)) {
+                        violations.add(path + "." + CaseRunner.STEP_BUILD + "."
+                                + CaseRunner.KEY_TRIGGER + " missing");
+                    }
+                    break;
+                }
+                default:
+                    break; // preconditions 等无结构要求
+            }
+        }
+        // 必备 step 齐全性
+        for (String req : REQUIRED_STEPS) {
+            if (!seen.contains(req)) {
+                violations.add(caseId + ": required step [" + req + "] missing");
+            }
+        }
     }
 
     /**
@@ -94,22 +205,23 @@ public final class CaseValidator {
      * （full/transformers/&lt;Simple&gt;.json），fields key 不在该 UDF schema → 违规（幻觉字段）。
      */
     private static void checkTransformer(String caseId, JSONObject step, List<String> violations) {
-        JSONObject transformer = step.getJSONObject("transformer");
-        if (transformer == null || transformer.getBooleanValue("skip")) {
+        JSONObject transformer = step.getJSONObject(CaseRunner.KEY_TRANSFORMER);
+        if (transformer == null || transformer.getBooleanValue(CaseRunner.KEY_SKIP)) {
             return; // skip=true 或未声明 → 无 UDF 校验需求
         }
-        JSONArray udfs = transformer.getJSONArray("udfs");
+        JSONArray udfs = transformer.getJSONArray(CaseRunner.KEY_UDFS);
         if (udfs == null || udfs.isEmpty()) {
-            violations.add(caseId + " step4.transformer.skip=false but udfs empty");
+            violations.add(caseId + " " + CaseRunner.KEY_TRANSFORMER + "."
+                    + CaseRunner.KEY_SKIP + "=false but " + CaseRunner.KEY_UDFS + " empty");
             return;
         }
         for (int i = 0; i < udfs.size(); i++) {
             JSONObject udf = udfs.getJSONObject(i);
-            String impl = udf.getString("impl");
-            String displayName = udf.getString("displayName");
-            String path = caseId + " step4.transformer.udfs[" + i + "]";
+            String impl = udf.getString(CaseRunner.KEY_IMPL);
+            String displayName = udf.getString(CaseRunner.KEY_DISPLAY_NAME);
+            String path = caseId + " " + CaseRunner.KEY_TRANSFORMER + "." + CaseRunner.KEY_UDFS + "[" + i + "]";
             if (impl == null || displayName == null) {
-                violations.add(path + ": impl/displayName required");
+                violations.add(path + ": " + CaseRunner.KEY_IMPL + "/" + CaseRunner.KEY_DISPLAY_NAME + " required");
                 continue;
             }
             JSONObject schema = loadTransformerFullSchema(impl);
@@ -118,7 +230,7 @@ public final class CaseValidator {
                         + " SchemaCollectorMain or impl is hallucinated): " + simpleName(impl));
                 continue;
             }
-            JSONObject fields = udf.getJSONObject("fields");
+            JSONObject fields = udf.getJSONObject(CaseRunner.KEY_FIELDS);
             if (fields == null || fields.isEmpty()) {
                 violations.add(path + ": fields empty");
                 continue;
@@ -162,18 +274,18 @@ public final class CaseValidator {
     private static void checkPluginFields(String caseId, String stepName, JSONObject step,
                                           String declaredImpl, JSONObject fullSubset,
                                           List<String> violations) {
-        JSONObject plugin = step.getJSONObject("plugin");
+        JSONObject plugin = step.getJSONObject(CaseRunner.KEY_PLUGIN);
         if (plugin == null) {
             return;
         }
-        String impl = plugin.getString("impl");
+        String impl = plugin.getString(CaseRunner.KEY_IMPL);
         if (declaredImpl != null && !declaredImpl.equals(impl)) {
             violations.add(caseId + " " + stepName + ".plugin.impl mismatch: case=" + impl
                     + ", endpoints declare " + declaredImpl);
             return; // impl 都错了，字段校验没有意义
         }
 
-        JSONObject fields = plugin.getJSONObject("fields");
+        JSONObject fields = plugin.getJSONObject(CaseRunner.KEY_FIELDS);
         if (fields == null || fields.isEmpty()) {
             return; // incomplete 骨架等空 fields 场景
         }

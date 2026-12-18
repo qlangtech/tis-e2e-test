@@ -76,6 +76,8 @@ public class TransformerDrawerPage {
     private static final String SEL_TO_CONTROL = "[data-testid='to']";
     /** 嵌套模态内虚拟列名输入 key */
     private static final String F_NAME = "name";
+    /** UDF 模态 to 字段（目标列声明：对象=虚拟列 / 字符串=已有列） */
+    private static final String KEY_TO = "to";
     /** 模态/抽屉探测超时 */
     private static final long MODAL_TIMEOUT_MS = 30_000;
     private static final long SAVE_PROBE_TIMEOUT_MS = 60_000;
@@ -156,12 +158,20 @@ public class TransformerDrawerPage {
         item.click();
         pm.settle(page);
 
-        // 3. UDF 模态（最上层）填字段：to 特殊处理（嵌套 TargetColumn 模态），其余走 fillOne
+        // 3. UDF 模态（最上层）填字段：to 特殊处理（嵌套 TargetColumn 模态），其余走 fillOne。
+        //    to 双形态：对象 {name: 虚拟列名}（Virtual Column）/ 字符串（Target Column 选已有列）
         Locator udfModal = topModal();
         udfModal.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(MODAL_TIMEOUT_MS));
-        JSONObject to = fields.getJSONObject("to");
+        String toExistCol = null;
+        JSONObject toVirtual = null;
+        Object toDecl = fields.get(KEY_TO);
+        if (toDecl instanceof JSONObject) {
+            toVirtual = (JSONObject) toDecl;
+        } else if (toDecl instanceof String s2 && !s2.isEmpty()) {
+            toExistCol = s2;
+        }
         for (String key : fields.keySet()) {
-            if ("to".equals(key)) {
+            if (KEY_TO.equals(key)) {
                 continue;
             }
             try {
@@ -171,8 +181,10 @@ public class TransformerDrawerPage {
                         + ex.getMessage().split("\n")[0], ex);
             }
         }
-        if (to != null) {
-            fillToField(udfModal, to);
+        if (toVirtual != null) {
+            fillToField(udfModal, toVirtual);
+        } else if (toExistCol != null) {
+            fillToExistColumn(udfModal, toExistCol);
         }
 
         // 4. UDF 模态保存 → 关闭（红字即抛）
@@ -205,42 +217,59 @@ public class TransformerDrawerPage {
      * </ul>
      */
     private void fillToField(Locator udfModal, JSONObject to) {
-        Locator toCtl = udfModal.locator(SEL_TO_CONTROL).first();
         String targetName = to.getString(F_NAME);
-        String menuText = targetName != null ? MENU_VIRTUAL_COLUMN : MENU_EXIST_COLUMN;
-        if (targetName == null) {
-            targetName = to.getString("existCol");
-        }
         if (StringUtils.isEmpty(targetName)) {
-            throw new IllegalStateException("to declaration requires name (virtual) or existCol");
+            throw new IllegalStateException("to.name (virtual column) required");
         }
-        // jdbc-type-props 内的 plugin-add-btn（btn-group 下拉形态）
+        fillToVirtualColumn(udfModal, targetName);
+    }
+
+    /** to 选已有列（Target Column 下拉 → ENUM 选列名，选项文本「列名 类型」回退匹配） */
+    private void fillToExistColumn(Locator udfModal, String existCol) {
+        Locator toCtl = udfModal.locator(SEL_TO_CONTROL).first();
         Locator addBtn = toCtl.locator(SEL_ADD_BTN_HOST + " nz-button-group button");
         addBtn.first().waitFor(new Locator.WaitForOptions()
                 .setState(WaitForSelectorState.VISIBLE).setTimeout(MODAL_TIMEOUT_MS));
         addBtn.nth(1).click();
         Locator item = page.locator(SEL_DROPDOWN_MENU_ITEM)
-                .filter(new Locator.FilterOptions().setHasText(menuText)).first();
+                .filter(new Locator.FilterOptions().setHasText(MENU_EXIST_COLUMN)).first();
         item.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(10000));
         item.click();
         pm.settle(page);
-
-        // 嵌套模态（堆叠：取 :visible last()）
-        int modalsBefore = page.locator(SEL_MODAL_VISIBLE).count();
         Locator nested = topModal();
         nested.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(MODAL_TIMEOUT_MS));
-        if (MENU_VIRTUAL_COLUMN.equals(menuText)) {
-            filler.fillText(F_NAME, targetName, nested);
-        } else {
-            // Target Column：ENUM 选已有列名（选项文本「列名 类型」格式，selectByLabel 回退匹配）
-            filler.selectByLabel(F_NAME, targetName, nested);
-        }
+        filler.selectByLabel(F_NAME, existCol, nested);
+        nested.locator("button")
+                .filter(new Locator.FilterOptions().setHasText(BTN_SAVE)).first().click();
+        awaitNestedClose(nested);
+    }
+
+    /** to 建虚拟列（Virtual Column 下拉 → INPUTTEXT 填虚拟列名） */
+    private void fillToVirtualColumn(Locator udfModal, String virtualName) {
+        Locator toCtl = udfModal.locator(SEL_TO_CONTROL).first();
+        Locator addBtn = toCtl.locator(SEL_ADD_BTN_HOST + " nz-button-group button");
+        addBtn.first().waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE).setTimeout(MODAL_TIMEOUT_MS));
+        addBtn.nth(1).click();
+        Locator item = page.locator(SEL_DROPDOWN_MENU_ITEM)
+                .filter(new Locator.FilterOptions().setHasText(MENU_VIRTUAL_COLUMN)).first();
+        item.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(10000));
+        item.click();
+        pm.settle(page);
+        Locator nested = topModal();
+        nested.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(MODAL_TIMEOUT_MS));
+        filler.fillText(F_NAME, virtualName, nested);
+        awaitNestedClose(nested);
+    }
+
+    /** 嵌套模态保存 → 等模态层数回落（红字即抛） */
+    private void awaitNestedClose(Locator nested) {
         nested.locator("button")
                 .filter(new Locator.FilterOptions().setHasText(BTN_SAVE)).first().click();
         long deadline = System.currentTimeMillis() + SAVE_PROBE_TIMEOUT_MS;
         while (System.currentTimeMillis() < deadline) {
-            if (page.locator(SEL_MODAL_VISIBLE).count() < modalsBefore) {
-                LOG.info("to target column [{}] set via {}", targetName, menuText);
+            if (page.locator(SEL_MODAL_VISIBLE).count() < 2) {
+                LOG.info("nested target-column modal saved");
                 pm.settle(page);
                 return;
             }
